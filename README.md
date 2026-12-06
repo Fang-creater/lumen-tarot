@@ -1,0 +1,232 @@
+<p align="center">
+  <img src="./public/favicon.svg" width="76" height="76" alt="微光塔罗 LUMEN" />
+</p>
+
+<h1 align="center">微光塔罗 · LUMEN</h1>
+
+<p align="center"><em>把牌面，读成你此刻的心事。</em></p>
+
+<p align="center">
+  <a href="https://github.com/Fang-creater"><img alt="Author" src="https://img.shields.io/badge/author-Fang--creater-d6b57a" /></a>
+  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white" />
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white" />
+  <img alt="License" src="https://img.shields.io/badge/license-All%20Rights%20Reserved-lightgrey" />
+</p>
+
+<p align="center">
+  一个中文 AI 辅助塔罗抽牌与解读网站：78 张牌、5 个牌阵、本地镜读，以及可选的 OpenAI 兼容 AI 深读。<br />
+  它不预言命运，只把情绪与选择整理成看得清的处境、做得到的下一步。
+</p>
+
+---
+
+## 为什么做这个
+
+情感、考研、实习、去留——这些事最容易被「算命」消费。但真正让人卡住的，往往不是「未来会怎样」，而是：
+
+- 我到底在怕什么？
+- 这段关系里，我一直在给，还是在收？
+- 两个选项都不完美，我愿意为哪一个付代价？
+- 我是在等答案，还是在等一个不用做决定的理由？
+
+LUMEN 把塔罗还原成一面镜子：牌面提供象征，你把自己的处境投射进去，于是看见平时被忽略的部分。**做决定的始终是你。**
+
+所以它不写「你一定会」「命中注定」，也不给「注意沟通、保持平衡」这类空话。每张牌都配有具体到时间、对象、动作的建议，最后把问题交还给你。
+
+## 功能
+
+| 模块 | 说明 |
+| --- | --- |
+| **78 张牌义** | 22 张大阿卡纳 + 56 张小阿卡纳；正位 / 逆位、情感 / 学业 / 自我三层透镜、开放式自问、可执行建议 |
+| **5 个牌阵** | 此刻之镜（1）、时间之流（3）、关系之桥（3）、岔路之镜（5）、月亮周期（4） |
+| **脚本化抽牌** | 加权、不重复、带时间因子；牌堆可亲手点选，也可以「让牌替我选」 |
+| **本地镜读** | 不联网也能生成逐牌解读、元素分布、大阿卡纳比例、相邻牌关系、镜像牌、数字共振、经典组合，以及「起点 → 张力 → 转折 → 出口 → 回响」 |
+| **AI 深读** | 接入任意 OpenAI 兼容接口，结合问题、近况与心情，流式输出更贴身的解读 |
+| **追问对话** | 基于同一组牌继续聊；未配置 AI 时用本地镜读回应并明确标注 |
+| **我的记录** | 本地保存、回看、写「一个月后复盘」、删除或清空 |
+| **今日一牌** | 以日期为种子，每天一张 |
+| **牌义速查** | 78 张牌的正逆位、三层透镜与建议，支持按花色筛选和搜索 |
+| **安全边界** | 自伤表达会暂停占卜并给出援助资源；聊天中的危机表达也会中断；不做医疗、法律、投资判断 |
+
+## 一次抽牌是什么样子
+
+```text
+写下心事 → 选择牌阵 → 洗牌 / 亲手点选 → 翻牌
+        → 本地镜读（逐牌 + 牌间关系 + 综合解读）
+        → 可选 AI 深读 → 追问 → 保存记录 / 一个月后复盘
+```
+
+界面是深色星图风格，牌面为项目自绘的 SVG 抽象符号，不依赖任何第三方图片。桌面与手机端均已适配。
+
+## 快速开始
+
+要求：**Node.js 20+**、npm。
+
+```bash
+git clone https://github.com/Fang-creater/lumen-tarot.git
+cd lumen-tarot
+npm install
+npm run build
+npm start
+```
+
+打开 **http://127.0.0.1:8787**。
+
+开发模式：
+
+```bash
+npm run dev
+# http://127.0.0.1:5273
+```
+
+开发模式下如需 AI 深读，请在另一个终端同时运行 `npm start`（Vite 会把 `/api` 代理到 `127.0.0.1:8787`）。
+
+## AI 配置（可选）
+
+**不配置 AI 也能完整使用**：本地镜读会生成逐牌、牌间关系与综合解读，不发出任何网络请求。
+
+想要更贴身的 AI 深读与追问，打开页面右上角「AI 设置」：
+
+| 连接方式 | 适用场景 | 说明 |
+| --- | --- | --- |
+| **本地镜读** | 默认 | 无需 Key、无需联网 |
+| **本地代理（推荐）** | 本机运行 `npm start` | 请求经 `server.mjs` 转发，规避浏览器跨域限制 |
+| **浏览器直连** | 纯静态部署 / 支持 CORS 的接口 | 浏览器直接请求你的接口 |
+
+需要填写：Base URL、API Key、模型名、温度。密钥只保存在当前浏览器的 `localStorage`，不会上传到任何第三方；AI 请求只会发往你填写的接口。
+
+### DeepSeek
+
+- Base URL：`https://api.deepseek.com/v1`
+- 模型：`deepseek-flash`（也可按账号可用模型调整）
+- **注意：DeepSeek API 是预付费按量计费，需要先充值；它的网页版 / App 聊天免费，但不包含 API。**
+- 单次塔罗解读（约 2k 输入 + 1k 输出）通常不到 1 美分；具体以官方账单为准。
+
+### 完全免费的本地方案（Ollama）
+
+```bash
+ollama pull qwen2.5:7b        # 或 14b / 32b，按显存选择
+ollama serve                   # 默认 http://127.0.0.1:11434
+```
+
+在「AI 设置」里填：
+
+- 连接方式：本地代理
+- Base URL：`http://127.0.0.1:11434/v1`
+- API Key：任意非空值，例如 `ollama`
+- 模型：`qwen2.5:7b`
+
+不联网、不按 token 计费；解读质量取决于本机模型大小。
+
+## 项目结构
+
+```text
+lumen-tarot/
+├─ src/
+│  ├─ components/      # 页面、抽牌流程、解读报告、牌库、SVG 卡牌
+│  ├─ data/            # 78 张牌义、牌阵、牌库索引
+│  ├─ lib/             # 抽牌、本地镜读、AI 客户端、提示词、存储、安全
+│  ├─ types/
+│  ├─ App.tsx
+│  └─ index.css
+├─ tools/              # 数据体检、端到端测试、AI 链路测试、截图工具
+├─ public/
+├─ server.mjs          # 静态托管 + AI 代理（零依赖）
+├─ vite.config.ts
+└─ package.json
+```
+
+## 隐私
+
+- 没有账号系统，没有埋点、统计或追踪脚本。
+- 抽牌记录、复盘笔记、AI 配置只存在当前浏览器的 `localStorage`；清理浏览器数据会一并删除。
+- 只有在你点击「生成 AI 深读 / 发送追问」时，问题、近况、心情与牌面才会发往你配置的接口。
+- AI 解读可能不准确，请把它当作另一种视角，而不是结论。
+
+## 安全边界
+
+塔罗解读仅供自我觉察与娱乐，**不构成医疗、心理诊断、法律或投资建议**，也不替你做出重大人生决定。
+
+如果你正经历自伤念头、暴力、性骚扰或人身危险，请暂停使用，优先联系可信任的人与专业资源：
+
+- 全国心理援助热线：**400-161-9995**
+- 北京心理危机研究与干预中心：**010-82951332**
+- 紧急医疗：**120** ｜ 报警：**110**
+
+## 测试
+
+```bash
+# 1. 牌库体检：78 张、ID、字段长度、重复文本、宿命论表达
+node tools/validate-cards.mjs
+
+# 2. 端到端（需先 npm start）
+node tools/e2e.mjs
+
+# 3. AI 代理链路（mock 上游 + 流式渲染，需先 npm start）
+node tools/ai-test.mjs
+```
+
+- 端到端测试使用本机 Edge 的无头模式，默认路径为
+  `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`；
+  其他系统或 Chrome 可用 `EDGE_PATH` 覆盖。
+- 截图输出到 `.shots/`（已在 `.gitignore` 中忽略）。
+- `tools/ai-test.mjs` 使用本地 mock 接口，不需要真实 API Key，也不会产生费用。
+- `tools/shot.mjs` 可用于单独截取某个页面：
+
+```bash
+node tools/shot.mjs --url http://127.0.0.1:8787 --out .shots/home.png --width 1440 --full
+```
+
+## 部署
+
+### 纯静态
+
+```bash
+npm run build
+```
+
+把 `dist/` 上传到任意静态托管（GitHub Pages、Vercel、Netlify 等）。由于使用 `base: './'`，子路径部署也可以直接工作。
+
+纯静态模式下 AI 只能使用「浏览器直连」，需要你的 API 服务允许 CORS；不支持 CORS 的接口会被浏览器拦截。
+
+### Node 服务（带 AI 代理）
+
+```bash
+npm run build
+node server.mjs
+```
+
+可选环境变量：
+
+```bash
+PORT=8787
+HOST=127.0.0.1
+LLM_BASE_URL=https://api.deepseek.com/v1
+LLM_API_KEY=sk-xxx
+LLM_MODEL=deepseek-flash
+```
+
+> `server.mjs` 会把客户端传入的接口地址与密钥转发出去，默认只监听 `127.0.0.1`。
+> **不要在没有鉴权、限流与地址白名单的情况下把它暴露到公网**，否则可能被用来发起 SSRF 或消耗你的额度。
+
+## 作者
+
+**Fang-creater** · [GitHub](https://github.com/Fang-creater)
+
+独立设计与开发：产品、界面、牌义整理、牌面 SVG、解读引擎与 AI 提示词。
+
+如果这个项目对你有帮助，欢迎点一个 Star。
+
+## 版权与许可
+
+Copyright © 2026 **Fang-creater**. All rights reserved.
+
+本仓库以「源码可见」方式公开，用于展示与交流；**未授予开源许可**。未经作者事先书面许可，不得复制、修改、分发、再许可或用于商业用途。Fork 后的使用同样需要遵守此约定。
+
+完整条款见 [LICENSE](./LICENSE)。如需授权、合作或转载，请通过 [GitHub @Fang-creater](https://github.com/Fang-creater) 联系。
+
+## 免责声明
+
+本项目按「现状」提供，不附带任何明示或暗示的担保。塔罗、牌义与 AI 生成内容均不构成专业建议；使用者应自行判断并承担相关决定的责任。
