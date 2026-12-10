@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Capacitor } from '@capacitor/core'
 import { X, Loader2, Check, AlertTriangle, Server, Globe, KeyRound, ExternalLink } from 'lucide-react'
 import type { AiSettings } from '../lib/llm'
 import { testConnection } from '../lib/llm'
@@ -17,6 +18,7 @@ export default function SettingsModal({ ai, onSave, onClose }: SettingsModalProp
   const [testState, setTestState] = useState<'idle' | 'ok' | 'fail'>('idle')
   const [testMsg, setTestMsg] = useState('')
   const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose)
+  const native = Capacitor.isNativePlatform()
 
   const update = <K extends keyof AiSettings>(key: K, value: AiSettings[K]) =>
     setDraft((prev) => ({ ...prev, [key]: value }))
@@ -80,7 +82,12 @@ export default function SettingsModal({ ai, onSave, onClose }: SettingsModalProp
 
           <div>
             <p className="text-[0.68rem] tracking-[0.22em] text-gold/70 uppercase">连接方式</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {native && (
+              <p className="mt-2 rounded-lg border border-emerald-300/15 bg-emerald-300/[0.04] px-3 py-2 text-[0.72rem] leading-[1.75] text-mist/70">
+                Android 版使用系统原生 HTTP 直连，不需要启动本地代理；请填写完整的 Base URL（例如 https://api.deepseek.com/v1）。
+              </p>
+            )}
+            <div className={`mt-3 grid gap-2 sm:grid-cols-2 ${native ? 'hidden' : ''}`}>
               <button
                 type="button"
                 onClick={() => update('mode', 'proxy')}

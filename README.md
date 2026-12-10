@@ -51,6 +51,7 @@ LUMEN 把塔罗还原成一面镜子：牌面提供象征，你把自己的处�
 | **今日一牌** | 以日期为种子，每天一张 |
 | **牌义速查** | 78 张牌的正逆位、三层透镜与建议，支持按花色筛选和搜索 |
 | **安全边界** | 自伤表达会暂停占卜并给出援助资源；聊天中的危机表达也会中断；不做医疗、法律、投资判断 |
+| **Android APK** | Capacitor 7 原生壳，可离线使用本地镜读；接入 API Key 后通过原生 HTTP 直连 AI |
 
 ## 一次抽牌是什么样子
 
@@ -61,7 +62,57 @@ LUMEN 把塔罗还原成一面镜子：牌面提供象征，你把自己的处�
         → 可选 AI 深读 → 追问 → 保存记录 / 三天后回来回看
 ```
 
-界面是深色星图风格，牌面为项目自绘的 SVG 抽象符号，不依赖任何第三方图片。桌面与手机端均已适配。
+界面是深色星图风格，牌面为项目自绘的 SVG 抽象符号，不依赖任何第三方图片。桌面与手机端均已适配，并提供 Capacitor Android 壳。
+
+## Android APK
+
+仓库包含 `android/` Capacitor 工程，可直接用 Android Studio 打开，也可以命令行构建。
+
+要求：
+
+- Node.js 20+
+- JDK 21（JDK 17+ 也可）
+- Android SDK Platform 35、Build-Tools 35.0.0
+- Gradle 8.11.1（仓库已带 wrapper，distribution 使用腾讯云镜像）
+
+```bash
+npm install
+npm run build
+npx cap sync android
+cd android
+gradlew.bat assembleDebug
+# Windows PowerShell: .\gradlew.bat assembleDebug
+```
+
+产物：`android/app/build/outputs/apk/debug/app-debug.apk`。
+
+`android/local.properties` 需要指向本机 SDK（Android Studio 会自动生成；命令行可写 `sdk.dir=D\:\\Android\\Sdk`），该文件已在 `.gitignore` 中。若项目路径含中文，`android/gradle.properties` 已设置 `android.overridePathCheck=true`。
+
+**App 信息**
+
+- 包名：`com.fangcreater.lumen`
+- 名称：微光塔罗
+- 版本：1.0.0（versionCode 1）
+- minSdk 23 / targetSdk 35
+- 图标与启动图：`resources/icon.png`、`resources/splash.png`，可用 `npx capacitor-assets generate --android` 重新生成
+- 数据：仍只存在应用 WebView 的 localStorage；`android:allowBackup="false"`
+
+**Android 里的 AI**
+
+APK 没有本地 Node 代理，AI 会通过 Capacitor 的原生 HTTP 直连你填写的 Base URL（例如 `https://api.deepseek.com/v1`），避免 WebView 的 CORS 限制。原生端不支持 SSE 流式，结果会一次性返回；本地镜读、记录、牌库等功能不受影响。
+
+**签名**
+
+仓库构建的是 **debug APK**，已用 Android Debug 证书签名，可直接侧载安装，但不适合上架应用商店。若要发布，请在 `android/app/build.gradle` 配置自己的 release keystore，并妥善保管密钥。
+
+## 技术栈
+
+- React 19 + TypeScript + Vite 6
+- Tailwind CSS v4
+- Capacitor 7（Android 壳，原生 HTTP 直连 AI）
+- 纯前端、无账号、无数据库
+- 可选零依赖 Node 代理 `server.mjs`（静态托管 + `/api/chat` 流式转发）
+- 牌面为项目自绘 SVG「星图」系统，不依赖任何第三方图片
 
 ## 快速开始
 
@@ -136,6 +187,8 @@ lumen-tarot/
 │  └─ index.css
 ├─ tests/              # Vitest：抽牌、解读、逆位数据、安全、代理策略、72h 跟进
 ├─ tools/              # 数据体检、端到端测试、AI 链路测试、72h 跟进测试、截图工具
+├─ android/            # Capacitor Android 工程（Gradle、图标、启动图）
+├─ resources/          # 图标与启动图源文件
 ├─ .github/workflows/  # CI：typecheck、单测、牌库体检、构建
 ├─ public/
 ├─ server.mjs          # 静态托管 + AI 代理（零依赖）
