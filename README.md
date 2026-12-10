@@ -71,7 +71,7 @@ LUMEN 把塔罗还原成一面镜子：牌面提供象征，你把自己的处�
 要求：
 
 - Node.js 20+
-- JDK 21（JDK 17+ 也可）
+- JDK 21
 - Android SDK Platform 35、Build-Tools 35.0.0
 - Gradle 8.11.1（仓库已带 wrapper，distribution 使用腾讯云镜像）
 
