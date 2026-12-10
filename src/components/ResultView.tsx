@@ -9,6 +9,7 @@ import { streamChat } from '../lib/llm'
 import { buildChatPrompt } from '../lib/prompts'
 import { localReflection } from '../lib/chat'
 import { checkSafety, CRISIS_RESOURCES } from '../lib/safety'
+import { FOLLOW_UP_MS, updateReading } from '../lib/storage'
 import { TOPICS } from '../data/spreads'
 import ReadingReport from './ReadingReport'
 import MarkdownLite from './MarkdownLite'
@@ -28,6 +29,7 @@ interface ResultViewProps {
   onOpenSettings: () => void
   onRetry: () => void
   onChatSaved: (chat: ChatMessage[]) => void
+  onActionSaved: () => void
   savedId: string | null
 }
 
@@ -47,12 +49,17 @@ export default function ResultView(props: ResultViewProps) {
     onOpenSettings,
     onRetry,
     onChatSaved,
+    onActionSaved,
+    savedId,
   } = props
 
   const [chat, setChat] = useState<ChatMessage[]>([])
   const [chatInput, setChatInput] = useState('')
   const [chatting, setChatting] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [action, setAction] = useState('')
+  const [actionDueAt, setActionDueAt] = useState<number | null>(null)
+  const [actionError, setActionError] = useState('')
   const abortRef = useRef<AbortController | null>(null)
   const topic = TOPICS.find((t) => t.id === reading.topic)
 
@@ -143,6 +150,7 @@ export default function ResultView(props: ResultViewProps) {
       `转折：${reading.synthesis.turn}`,
       `出口：${reading.synthesis.exit}`,
       `回响：${reading.synthesis.echo}`,
+      action.trim() ? `\n【接下来 72 小时】\n${action.trim()}` : '',
       aiText ? `\n【AI 深读】\n${aiText}` : '',
       '',
       TIME_LABEL[timeFactor],
@@ -155,6 +163,30 @@ export default function ResultView(props: ResultViewProps) {
       /* 剪贴板不可用时静默 */
     }
   }
+
+  const saveAction = () => {
+    const text = action.trim()
+    if (!text) return
+    if (!savedId) {
+      setActionError('记录还没有准备好，稍等几秒再试。')
+      return
+    }
+    const dueAt = Date.now() + FOLLOW_UP_MS
+    updateReading(savedId, {
+      action: text,
+      actionDueAt: dueAt,
+      actionDone: undefined,
+      actionReviewedAt: undefined,
+      actionNote: undefined,
+    })
+    setActionDueAt(dueAt)
+    setActionError('')
+    onActionSaved()
+  }
+
+  const dueLabel = actionDueAt
+    ? new Date(actionDueAt).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : ''
 
   return (
     <div className="mt-12 fade-in">
@@ -181,9 +213,47 @@ export default function ResultView(props: ResultViewProps) {
         <ReadingReport reading={reading} spread={spread} />
       </div>
 
+      {/* 72 小时行动 */}
+      <div className="mx-auto mt-8 max-w-4xl">
+        <div className="panel p-6 md:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="eyebrow">Next 72 hours</p>
+              <h2 className="serif mt-2 text-[1.05rem] tracking-[0.06em] text-mist">把出口收窄成一件小事</h2>
+            </div>
+            <span className="text-[0.64rem] tracking-[0.14em] text-muted/60">可选 · 只存本机</span>
+          </div>
+          <p className="mt-3 text-[0.84rem] leading-[1.95] text-mist/70">
+            写下你准备在三天内做的事。到时间打开「我的记录」，会看到一次回看提醒——不是监督，只是给这次抽牌一个落点。
+          </p>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <input
+              value={action}
+              onChange={(e) => setAction(e.target.value)}
+              maxLength={80}
+              placeholder="例：周二 20:00 前给他发一条明确的消息"
+              className="input-ink flex-1 !py-3 !text-[0.84rem]"
+              aria-label="接下来 72 小时要做的事"
+            />
+            <button type="button" onClick={saveAction} disabled={!action.trim()} className="btn-gold shrink-0 !py-3">
+              {actionDueAt ? '更新' : '存下这件事'}
+            </button>
+          </div>
+          {actionError && <p className="mt-2 text-[0.74rem] text-rose/80">{actionError}</p>}
+          {actionDueAt && !actionError && (
+            <p className="mt-2 text-[0.74rem] leading-[1.8] text-emerald-200/70" aria-live="polite">
+              已记下。{dueLabel} 打开「我的记录」回看；没做到也可以如实写。
+            </p>
+          )}
+        </div>
+      </div>
+
       {/* AI 深读 */}
       <div className="mx-auto mt-14 max-w-4xl">
-        <div className="panel relative overflow-hidden p-6 md:p-8">
+        <div className="panel relative overflow-hidden p-6 md:p-8" aria-busy={aiState === 'loading'}>
+          <p className="sr-only" role="status" aria-live="polite">
+            {aiState === 'loading' ? 'AI 正在生成解读' : aiState === 'done' ? 'AI 解读已生成' : ''}
+          </p>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gold/30 text-gold-soft">

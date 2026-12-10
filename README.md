@@ -12,6 +12,7 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white" />
   <img alt="Vite" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white" />
+  <img alt="CI" src="https://github.com/Fang-creater/lumen-tarot/actions/workflows/ci.yml/badge.svg" />
   <img alt="License" src="https://img.shields.io/badge/license-All%20Rights%20Reserved-lightgrey" />
 </p>
 
@@ -39,13 +40,14 @@ LUMEN 把塔罗还原成一面镜子：牌面提供象征，你把自己的处�
 
 | 模块 | 说明 |
 | --- | --- |
-| **78 张牌义** | 22 张大阿卡纳 + 56 张小阿卡纳；正位 / 逆位、情感 / 学业 / 自我三层透镜、开放式自问、可执行建议 |
+| **78 张牌义** | 22 张大阿卡纳 + 56 张小阿卡纳；正位 / 逆位各一套情感、学业、自我透镜，附开放式自问与可执行建议 |
 | **5 个牌阵** | 此刻之镜（1）、时间之流（3）、关系之桥（3）、岔路之镜（5）、月亮周期（4） |
 | **脚本化抽牌** | 加权、不重复、带时间因子；牌堆可亲手点选，也可以「让牌替我选」 |
 | **本地镜读** | 不联网也能生成逐牌解读、元素分布、大阿卡纳比例、相邻牌关系、镜像牌、数字共振、经典组合，以及「起点 → 张力 → 转折 → 出口 → 回响」 |
+| **72 小时跟进** | 把「出口」写成一件具体的小事，三天后回到记录里标记做到 / 没做到，并补一句复盘 |
 | **AI 深读** | 接入任意 OpenAI 兼容接口，结合问题、近况与心情，流式输出更贴身的解读 |
 | **追问对话** | 基于同一组牌继续聊；未配置 AI 时用本地镜读回应并明确标注 |
-| **我的记录** | 本地保存、回看、写「一个月后复盘」、删除或清空 |
+| **我的记录** | 本地保存、回看、写复盘、删除或清空 |
 | **今日一牌** | 以日期为种子，每天一张 |
 | **牌义速查** | 78 张牌的正逆位、三层透镜与建议，支持按花色筛选和搜索 |
 | **安全边界** | 自伤表达会暂停占卜并给出援助资源；聊天中的危机表达也会中断；不做医疗、法律、投资判断 |
@@ -55,7 +57,8 @@ LUMEN 把塔罗还原成一面镜子：牌面提供象征，你把自己的处�
 ```text
 写下心事 → 选择牌阵 → 洗牌 / 亲手点选 → 翻牌
         → 本地镜读（逐牌 + 牌间关系 + 综合解读）
-        → 可选 AI 深读 → 追问 → 保存记录 / 一个月后复盘
+        → 写下一件 72 小时内要做的小事
+        → 可选 AI 深读 → 追问 → 保存记录 / 三天后回来回看
 ```
 
 界面是深色星图风格，牌面为项目自绘的 SVG 抽象符号，不依赖任何第三方图片。桌面与手机端均已适配。
@@ -95,7 +98,7 @@ npm run dev
 | **本地代理（推荐）** | 本机运行 `npm start` | 请求经 `server.mjs` 转发，规避浏览器跨域限制 |
 | **浏览器直连** | 纯静态部署 / 支持 CORS 的接口 | 浏览器直接请求你的接口 |
 
-需要填写：Base URL、API Key、模型名、温度。密钥只保存在当前浏览器的 `localStorage`，不会上传到任何第三方；AI 请求只会发往你填写的接口。
+需要填写：Base URL、API Key、模型名、温度。设置页也提供一个可选的「代理令牌」，只有你在 `server.mjs` 设置了 `PROXY_TOKEN` 时才需要填写。密钥只保存在当前浏览器的 `localStorage`，不会上传到任何第三方；AI 请求只会发往你填写的接口。
 
 ### DeepSeek
 
@@ -126,14 +129,17 @@ ollama serve                   # 默认 http://127.0.0.1:11434
 lumen-tarot/
 ├─ src/
 │  ├─ components/      # 页面、抽牌流程、解读报告、牌库、SVG 卡牌
-│  ├─ data/            # 78 张牌义、牌阵、牌库索引
-│  ├─ lib/             # 抽牌、本地镜读、AI 客户端、提示词、存储、安全
+│  ├─ data/            # 78 张牌义、逆位透镜、牌阵、牌库索引
+│  ├─ lib/             # 抽牌、本地镜读、AI 客户端、提示词、存储、安全、焦点陷阱
 │  ├─ types/
 │  ├─ App.tsx
 │  └─ index.css
-├─ tools/              # 数据体检、端到端测试、AI 链路测试、截图工具
+├─ tests/              # Vitest：抽牌、解读、逆位数据、安全、代理策略、72h 跟进
+├─ tools/              # 数据体检、端到端测试、AI 链路测试、72h 跟进测试、截图工具
+├─ .github/workflows/  # CI：typecheck、单测、牌库体检、构建
 ├─ public/
 ├─ server.mjs          # 静态托管 + AI 代理（零依赖）
+├─ server-security.mjs # 上游白名单、SSRF 防护、限流
 ├─ vite.config.ts
 └─ package.json
 ```
@@ -141,7 +147,7 @@ lumen-tarot/
 ## 隐私
 
 - 没有账号系统，没有埋点、统计或追踪脚本。
-- 抽牌记录、复盘笔记、AI 配置只存在当前浏览器的 `localStorage`；清理浏览器数据会一并删除。
+- 抽牌记录、72 小时行动、复盘笔记、AI 配置只存在当前浏览器的 `localStorage`；清理浏览器数据会一并删除。
 - 只有在你点击「生成 AI 深读 / 发送追问」时，问题、近况、心情与牌面才会发往你配置的接口。
 - AI 解读可能不准确，请把它当作另一种视角，而不是结论。
 
@@ -158,16 +164,23 @@ lumen-tarot/
 ## 测试
 
 ```bash
-# 1. 牌库体检：78 张、ID、字段长度、重复文本、宿命论表达
+# 1. 单元测试：抽牌确定性、逆位透镜、牌间关系、安全词、代理策略
+npm test
+
+# 2. 牌库体检：78 张、ID、字段长度、重复文本、宿命论表达
 node tools/validate-cards.mjs
 
-# 2. 端到端（需先 npm start）
+# 3. 端到端（需先 npm start）
 node tools/e2e.mjs
 
-# 3. AI 代理链路（mock 上游 + 流式渲染，需先 npm start）
+# 4. 72 小时跟进 + 焦点陷阱 + SVG ID（需先 npm start）
+node tools/followup-test.mjs
+
+# 5. AI 代理链路（mock 上游 + 流式渲染，需先 npm start）
 node tools/ai-test.mjs
 ```
 
+- CI（`.github/workflows/ci.yml`）会在 push / PR 时运行 typecheck、单测、牌库体检与构建；E2E 依赖本机浏览器，放在本地运行。
 - 端到端测试使用本机 Edge 的无头模式，默认路径为
   `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`；
   其他系统或 Chrome 可用 `EDGE_PATH` 覆盖。
@@ -206,9 +219,13 @@ HOST=127.0.0.1
 LLM_BASE_URL=https://api.deepseek.com/v1
 LLM_API_KEY=sk-xxx
 LLM_MODEL=deepseek-flash
+LLM_ALLOWED_HOSTS=api.example.com      # 追加可信上游域名，逗号分隔
+PROXY_TOKEN=change-me                  # 可选：要求请求头 x-proxy-token
+PROXY_RATE_LIMIT=30/60                 # 每 IP 30 次 / 60 秒
+PROXY_MAX_TOKENS=4000                  # 单次输出 token 上限
 ```
 
-> `server.mjs` 会把客户端传入的接口地址与密钥转发出去，默认只监听 `127.0.0.1`。
+> `server.mjs` 只允许已知服务商与本机回环地址；非本机上游必须 https，并拒绝解析到内网的域名。设置 `LLM_BASE_URL` 后服务端会忽略客户端传入的地址；`PROXY_TOKEN`、限流与输出上限用于公开部署时的最低防线。
 > **不要在没有鉴权、限流与地址白名单的情况下把它暴露到公网**，否则可能被用来发起 SSRF 或消耗你的额度。
 
 ## 作者

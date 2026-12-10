@@ -37,7 +37,9 @@ export default function Starfield() {
     }
 
     let t = 0
+    let running = !document.hidden
     const draw = () => {
+      if (!running) return
       t += 1
       ctx.clearRect(0, 0, width, height)
       for (const st of stars) {
@@ -50,12 +52,27 @@ export default function Starfield() {
       if (!reduce) raf = requestAnimationFrame(draw)
     }
 
+    const onVisibility = () => {
+      if (document.hidden) {
+        running = false
+        cancelAnimationFrame(raf)
+        return
+      }
+      if (!reduce) {
+        running = true
+        cancelAnimationFrame(raf)
+        raf = requestAnimationFrame(draw)
+      }
+    }
+
     build()
     draw()
     window.addEventListener('resize', build)
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', build)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
 

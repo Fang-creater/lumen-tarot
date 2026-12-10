@@ -1,13 +1,21 @@
 import { X, Heart, ShieldCheck, Lock, Sparkles } from 'lucide-react'
+import { useFocusTrap } from '../lib/useFocusTrap'
 
 export default function AboutModal({ onClose }: { onClose: () => void }) {
+  const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose)
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6">
       <button type="button" aria-label="关闭" className="absolute inset-0 cursor-default" onClick={onClose} />
-      <div className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-gold/20 bg-ink-2 sm:rounded-2xl">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="about-title"
+        className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-gold/20 bg-ink-2 sm:rounded-2xl"
+      >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/8 bg-ink-2/95 px-6 py-4 backdrop-blur">
           <div>
-            <p className="serif text-lg text-mist">关于微光塔罗</p>
+            <p id="about-title" className="serif text-lg text-mist">关于微光塔罗</p>
             <p className="mt-0.5 font-display text-[0.6rem] tracking-[0.3em] text-gold/50 uppercase">Lumen · Tarot as a mirror</p>
           </div>
           <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-muted hover:text-mist" aria-label="关闭">
@@ -46,7 +54,7 @@ export default function AboutModal({ onClose }: { onClose: () => void }) {
               <h3 className="serif text-[1rem]">隐私</h3>
             </div>
             <p className="mt-2.5 text-[0.84rem] leading-[1.95] text-mist/75">
-              所有抽牌记录、复盘笔记与 AI 配置都只保存在这台设备的浏览器 localStorage 中。
+              所有抽牌记录、72 小时行动、复盘笔记与 AI 配置都只保存在这台设备的浏览器 localStorage 中。
               网站没有账号系统，也不会上传你的问题。清理浏览器数据会一并删除记录。
               若你配置了 AI，问题内容会发送到你自己填写的接口，请阅读该服务商的隐私政策。
             </p>

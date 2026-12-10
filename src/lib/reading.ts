@@ -2,6 +2,7 @@ import type { CardMeaning, Element } from '../types/card'
 import type { PositionRole, Spread, SpreadPosition, TopicId } from '../data/spreads'
 import { ELEMENT_META } from '../data/spreads'
 import { ROMAN } from '../data/deck'
+import { REVERSED_LENSES } from '../data/reversed'
 import type { Orientation, TimeFactor } from './draw'
 
 export interface ReadingCard {
@@ -145,7 +146,8 @@ export function buildReading(input: ReadingInput): Reading {
     const pos = spread.positions.find((p) => p.key === positionKey) ?? spread.positions[0]
     const reversed = orientation === 'reversed'
     const core = reversed ? card.reversed : card.upright
-    const lens = card[lensKey]
+    const uprightLens = card[lensKey]
+    const lens = reversed ? (REVERSED_LENSES[card.id]?.[lensKey] ?? uprightLens) : uprightLens
     const intro = ROLE_INTRO[pos.role]
     const revLead = reversed ? pick(seedKey + card.id, REVERSED_LEAD) : ''
     const note = `${intro}「${card.name}${reversed ? '·逆位' : ''}」。${revLead}${firstClause(core)}。`

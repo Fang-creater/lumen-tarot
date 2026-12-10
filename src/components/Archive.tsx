@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, NotebookPen, Trash2, X, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, NotebookPen, Trash2, X, Check, TimerReset } from 'lucide-react'
 import type { SavedReading } from '../lib/storage'
 import type { CardMeaning } from '../types/card'
 import { SPREADS, TOPICS } from '../data/spreads'
-import { formatDate } from '../lib/storage'
+import { followUpStatus, formatDate } from '../lib/storage'
+import { useFocusTrap } from '../lib/useFocusTrap'
 import ReadingReport from './ReadingReport'
 import MarkdownLite from './MarkdownLite'
 import CardArt from './CardArt'
@@ -11,16 +12,19 @@ import CardArt from './CardArt'
 interface ArchiveProps {
   history: SavedReading[]
   deck: CardMeaning[]
+  initialOpenId?: string | null
   onBack: () => void
   onStart: () => void
   onDelete: (id: string) => void
   onNote: (id: string, note: string) => void
+  onPatch: (id: string, patch: Partial<SavedReading>) => void
   onClear: () => void
 }
 
-export default function Archive({ history, deck, onBack, onStart, onDelete, onNote, onClear }: ArchiveProps) {
-  const [openId, setOpenId] = useState<string | null>(null)
+export default function Archive({ history, deck, initialOpenId, onBack, onStart, onDelete, onNote, onPatch, onClear }: ArchiveProps) {
+  const [openId, setOpenId] = useState<string | null>(initialOpenId ?? null)
   const [confirmClear, setConfirmClear] = useState(false)
+  const clearDialogRef = useFocusTrap<HTMLDivElement>(confirmClear, () => setConfirmClear(false))
   const open = useMemo(() => history.find((h) => h.id === openId) ?? null, [history, openId])
 
   if (open) {
@@ -34,6 +38,7 @@ export default function Archive({ history, deck, onBack, onStart, onDelete, onNo
           setOpenId(null)
         }}
         onNote={(note) => onNote(open.id, note)}
+        onPatch={(patch) => onPatch(open.id, patch)}
         onStart={onStart}
       />
     )
@@ -124,6 +129,14 @@ export default function Archive({ history, deck, onBack, onStart, onDelete, onNo
                         <CalendarDays className="h-3 w-3" /> {formatDate(h.createdAt)}
                       </span>
                       {h.note && <span className="text-rose/70">· 已复盘</span>}
+                      {followUpStatus(h) === 'due' && (
+                        <span className="flex items-center gap-1 text-gold/80">
+                          <TimerReset className="h-3 w-3" /> 待回看
+                        </span>
+                      )}
+                      {followUpStatus(h) === 'pending' && <span className="text-muted/60">· 72h 行动</span>}
+                      {followUpStatus(h) === 'done' && <span className="text-emerald-200/60">· 已做到</span>}
+                      {followUpStatus(h) === 'missed' && <span className="text-muted/60">· 已回看</span>}
                     </div>
                     <p className="serif mt-1.5 truncate text-[0.98rem] text-mist">{h.question}</p>
                     <p className="mt-1 truncate text-[0.72rem] text-muted/70">
@@ -140,10 +153,16 @@ export default function Archive({ history, deck, onBack, onStart, onDelete, onNo
       </div>
 
       {confirmClear && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-sm" role="dialog" aria-modal="true">
-          <div className="panel w-full max-w-sm p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-sm">
+          <div
+            ref={clearDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="clear-dialog-title"
+            className="panel w-full max-w-sm p-6"
+          >
             <div className="flex items-start justify-between">
-              <p className="serif text-lg text-mist">清空所有记录？</p>
+              <p id="clear-dialog-title" className="serif text-lg text-mist">清空所有记录？</p>
               <button type="button" onClick={() => setConfirmClear(false)} aria-label="关闭" className="text-muted hover:text-mist">
                 <X className="h-4 w-4" />
               </button>
@@ -179,6 +198,7 @@ function ArchiveDetail({
   onBack,
   onDelete,
   onNote,
+  onPatch,
   onStart,
 }: {
   record: SavedReading
@@ -186,19 +206,43 @@ function ArchiveDetail({
   onBack: () => void
   onDelete: () => void
   onNote: (note: string) => void
+  onPatch: (patch: Partial<SavedReading>) => void
   onStart: () => void
 }) {
   const [note, setNote] = useState(record.note ?? '')
   const [saved, setSaved] = useState(false)
+  const [actionNote, setActionNote] = useState(record.actionNote ?? '')
+  const [actionSaved, setActionSaved] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const deleteDialogRef = useFocusTrap<HTMLDivElement>(confirmDelete, () => setConfirmDelete(false))
   const spread = SPREADS.find((s) => s.id === record.spreadId) ?? SPREADS[1]
   const topic = TOPICS.find((t) => t.id === record.topic)
+  const followStatus = followUpStatus(record)
+  const dueText = record.actionDueAt
+    ? new Date(record.actionDueAt).toLocaleString('zh-CN', {
+        month: 'numeric',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : ''
+  const remainHours = record.actionDueAt ? Math.max(0, Math.ceil((record.actionDueAt - Date.now()) / 3_600_000)) : 0
   void deck
 
   const saveNote = () => {
     onNote(note.trim())
     setSaved(true)
     window.setTimeout(() => setSaved(false), 1800)
+  }
+
+  const markAction = (done: boolean) => {
+    onPatch({ actionDone: done, actionReviewedAt: Date.now() })
+  }
+
+  const saveActionNote = () => {
+    onPatch({ actionNote: actionNote.trim() })
+    setActionSaved(true)
+    window.setTimeout(() => setActionSaved(false), 1800)
   }
 
   return (
@@ -263,6 +307,90 @@ function ArchiveDetail({
           </div>
         )}
 
+        {record.action && (
+          <div className="panel mt-8 p-6 md:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="eyebrow">Next 72 hours</p>
+                <p className="serif mt-2 text-[1rem] leading-[1.8] text-mist">{record.action}</p>
+              </div>
+              <span
+                className={`rounded-full border px-3 py-1 text-[0.64rem] tracking-[0.12em] ${
+                  followStatus === 'due'
+                    ? 'border-gold/40 bg-gold/8 text-gold-soft'
+                    : followStatus === 'done'
+                      ? 'border-emerald-300/25 bg-emerald-300/[0.06] text-emerald-100/75'
+                      : 'border-white/10 text-muted'
+                }`}
+              >
+                {followStatus === 'due'
+                  ? '待回看'
+                  : followStatus === 'pending'
+                    ? '进行中'
+                    : followStatus === 'done'
+                      ? '已做到'
+                      : '已回看'}
+              </span>
+            </div>
+
+            <p className="mt-3 text-[0.72rem] tracking-[0.06em] text-muted/70">
+              回看时间：{dueText}
+              {followStatus === 'pending' && remainHours > 0 ? ` · 还有约 ${remainHours} 小时` : ''}
+            </p>
+
+            {record.actionReviewedAt ? (
+              <div className="mt-4 space-y-3">
+                <p className="rounded-xl border border-white/6 bg-white/[0.02] px-4 py-3 text-[0.82rem] leading-[1.9] text-mist/75">
+                  你在 {formatDate(record.actionReviewedAt)} 标记为「{record.actionDone ? '做到了' : '这次没做到'}」。
+                  {record.actionDone
+                    ? '把它记下来，下一次也更容易迈出第一步。'
+                    : '没做到也不等于失败，看看是目标太大，还是时机不对。'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onPatch({ actionReviewedAt: undefined, actionDone: undefined })}
+                  className="btn-quiet !text-[0.72rem]"
+                >
+                  重新标记这次回看
+                </button>
+              </div>
+            ) : (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-[0.8rem] text-mist/70">
+                  {followStatus === 'due' ? '时间到了。做到了吗？' : '可以先做，到时间再回来标记。'}
+                </span>
+                <button type="button" onClick={() => markAction(true)} className="chip chip-on !text-[0.72rem]">
+                  做到了
+                </button>
+                <button type="button" onClick={() => markAction(false)} className="chip !text-[0.72rem]">
+                  还没做到
+                </button>
+              </div>
+            )}
+
+            <div className="mt-4">
+              <label htmlFor="action-note" className="text-[0.64rem] tracking-[0.18em] text-muted/60 uppercase">
+                这三天发生了什么 <span className="normal-case tracking-normal">（选填）</span>
+              </label>
+              <textarea
+                id="action-note"
+                value={actionNote}
+                onChange={(e) => setActionNote(e.target.value)}
+                rows={3}
+                maxLength={300}
+                placeholder="例：消息最终发出去了，他没有回。但我发现自己没有想象中那么崩。"
+                className="input-ink mt-2 !text-[0.84rem]"
+              />
+              <div className="mt-2 flex items-center justify-end gap-3">
+                {actionSaved && <span className="text-[0.7rem] text-emerald-200/75">已保存</span>}
+                <button type="button" onClick={saveActionNote} className="btn-quiet !text-[0.74rem]">
+                  保存这段记录
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="panel mt-8 p-6 md:p-8">
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -291,9 +419,15 @@ function ArchiveDetail({
         </div>
 
         {confirmDelete && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-sm" role="dialog" aria-modal="true">
-            <div className="panel w-full max-w-sm p-6">
-              <p className="serif text-lg text-mist">删除这条记录？</p>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-sm">
+            <div
+              ref={deleteDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-dialog-title"
+              className="panel w-full max-w-sm p-6"
+            >
+              <p id="delete-dialog-title" className="serif text-lg text-mist">删除这条记录？</p>
               <p className="mt-3 text-[0.82rem] leading-[1.9] text-muted">删除后无法恢复。</p>
               <div className="mt-5 flex justify-end gap-2">
                 <button type="button" onClick={() => setConfirmDelete(false)} className="btn-quiet">

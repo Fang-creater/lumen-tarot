@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { X, Loader2, Check, AlertTriangle, Server, Globe, KeyRound, ExternalLink } from 'lucide-react'
 import type { AiSettings } from '../lib/llm'
 import { testConnection } from '../lib/llm'
+import { useFocusTrap } from '../lib/useFocusTrap'
 
 interface SettingsModalProps {
   ai: AiSettings
@@ -15,6 +16,7 @@ export default function SettingsModal({ ai, onSave, onClose }: SettingsModalProp
   const [testing, setTesting] = useState(false)
   const [testState, setTestState] = useState<'idle' | 'ok' | 'fail'>('idle')
   const [testMsg, setTestMsg] = useState('')
+  const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose)
 
   const update = <K extends keyof AiSettings>(key: K, value: AiSettings[K]) =>
     setDraft((prev) => ({ ...prev, [key]: value }))
@@ -41,6 +43,7 @@ export default function SettingsModal({ ai, onSave, onClose }: SettingsModalProp
       baseUrl: draft.baseUrl.trim(),
       apiKey: draft.apiKey.trim(),
       model: draft.model.trim(),
+      proxyToken: draft.proxyToken.trim(),
       enabled: draft.enabled && Boolean(draft.apiKey.trim()),
     }
     onSave(next)
@@ -48,12 +51,18 @@ export default function SettingsModal({ ai, onSave, onClose }: SettingsModalProp
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6">
       <button type="button" aria-label="关闭" className="absolute inset-0 cursor-default" onClick={onClose} />
-      <div className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-gold/20 bg-ink-2 sm:rounded-2xl">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+        className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-gold/20 bg-ink-2 sm:rounded-2xl"
+      >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/8 bg-ink-2/95 px-6 py-4 backdrop-blur">
           <div>
-            <p className="serif text-lg text-mist">AI 设置</p>
+            <p id="settings-title" className="serif text-lg text-mist">AI 设置</p>
             <p className="mt-0.5 text-[0.66rem] tracking-[0.1em] text-muted">接入你自己的模型，让解读更贴身</p>
           </div>
           <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-muted hover:text-mist" aria-label="关闭">
@@ -102,6 +111,27 @@ export default function SettingsModal({ ai, onSave, onClose }: SettingsModalProp
               </button>
             </div>
           </div>
+
+          {draft.mode === 'proxy' && (
+            <label className="block">
+              <span className="flex items-center justify-between text-[0.68rem] tracking-[0.18em] text-gold/70 uppercase">
+                代理令牌
+                <span className="normal-case tracking-normal text-muted/60">可选</span>
+              </span>
+              <input
+                type="password"
+                value={draft.proxyToken}
+                onChange={(e) => update('proxyToken', e.target.value)}
+                placeholder="服务端 PROXY_TOKEN"
+                className="input-ink mt-2 !text-[0.85rem]"
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <span className="mt-1.5 block text-[0.68rem] leading-[1.7] text-muted/70">
+                仅当启动 server.mjs 时设置了 PROXY_TOKEN 才需要填写；普通本机使用留空。
+              </span>
+            </label>
+          )}
 
           <div className="space-y-4">
             <label className="block">

@@ -1,26 +1,31 @@
+import { useId } from 'react'
 import CardArt from './CardArt'
 import type { CardMeaning } from '../types/card'
 
 export function CardBack({ className }: { className?: string }) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const glowId = `cb-glow-${uid}`
+  const dotsId = `cb-dots-${uid}`
+  const clipId = `cb-clip-${uid}`
   return (
     <svg viewBox="0 0 240 400" className={className} style={{ display: 'block', width: '100%', height: '100%' }}>
       <defs>
-        <radialGradient id="cb-glow" cx="50%" cy="42%" r="62%">
+        <radialGradient id={glowId} cx="50%" cy="42%" r="62%">
           <stop offset="0%" stopColor="rgba(214,181,122,0.30)" />
           <stop offset="65%" stopColor="rgba(214,181,122,0)" />
         </radialGradient>
-        <pattern id="cb-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+        <pattern id={dotsId} width="24" height="24" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r="0.7" fill="#d6b57a" opacity="0.35" />
           <circle cx="13" cy="13" r="0.5" fill="#d6b57a" opacity="0.22" />
         </pattern>
-        <clipPath id="cb-clip">
+        <clipPath id={clipId}>
           <rect width="240" height="400" rx="12" />
         </clipPath>
       </defs>
       <rect width="240" height="400" rx="12" fill="#12102a" />
-      <rect width="240" height="400" rx="12" fill="url(#cb-glow)" />
-      <g clipPath="url(#cb-clip)">
-        <rect width="240" height="400" fill="url(#cb-dots)" opacity="0.6" />
+      <rect width="240" height="400" rx="12" fill={`url(#${glowId})`} />
+      <g clipPath={`url(#${clipId})`}>
+        <rect width="240" height="400" fill={`url(#${dotsId})`} opacity="0.6" />
         <circle cx="120" cy="200" r="92" fill="none" stroke="#d6b57a" strokeOpacity="0.32" />
         <circle cx="120" cy="200" r="84" fill="none" stroke="#d6b57a" strokeOpacity="0.14" strokeDasharray="2 7" />
         <circle cx="120" cy="200" r="58" fill="none" stroke="#d6b57a" strokeOpacity="0.28" />

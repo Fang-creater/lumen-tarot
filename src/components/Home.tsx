@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, BookOpen, HeartHandshake, Compass, ShieldCheck, History, Sparkles } from 'lucide-react'
+import { ArrowRight, BookOpen, HeartHandshake, Compass, ShieldCheck, History, Sparkles, TimerReset } from 'lucide-react'
 import type { CardMeaning } from '../types/card'
 import type { TopicId } from '../data/spreads'
 import { TOPICS } from '../data/spreads'
@@ -15,6 +15,8 @@ interface HomeProps {
   onOpenArchive: () => void
   onOpenAbout: () => void
   historyCount: number
+  followUp?: { id: string; action: string; question: string } | null
+  onOpenFollowUp: (id: string) => void
 }
 
 const TOPIC_ICON: Record<TopicId, typeof HeartHandshake> = {
@@ -24,7 +26,7 @@ const TOPIC_ICON: Record<TopicId, typeof HeartHandshake> = {
   social: ShieldCheck,
 }
 
-export default function Home({ deck, onStart, onOpenArchive, onOpenAbout, historyCount }: HomeProps) {
+export default function Home({ deck, onStart, onOpenArchive, onOpenAbout, historyCount, followUp, onOpenFollowUp }: HomeProps) {
   const today = localDateKey()
   const dailyDraw = useMemo(() => drawDaily(deck, today), [deck, today])
   const [daily, setDaily] = useState<DailyState | null>(() => loadDaily())
@@ -131,6 +133,30 @@ export default function Home({ deck, onStart, onOpenArchive, onOpenAbout, histor
           </div>
         </div>
       </section>
+
+      {/* ---------- 72 小时回访 ---------- */}
+      {followUp && (
+        <section className="relative px-5 pb-2 md:px-8">
+          <div className="mx-auto max-w-6xl">
+            <div className="panel flex flex-col gap-3 border-gold/25 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/35 text-gold-soft">
+                  <TimerReset className="h-4 w-4" strokeWidth={1.4} />
+                </span>
+                <div>
+                  <p className="text-[0.62rem] tracking-[0.22em] text-gold/70 uppercase">72 小时到了</p>
+                  <p className="mt-1 text-[0.85rem] leading-[1.8] text-mist/80">
+                    你写下「{followUp.action}」。做到了吗？没做到也可以回来看看卡在哪。
+                  </p>
+                </div>
+              </div>
+              <button type="button" onClick={() => onOpenFollowUp(followUp.id)} className="btn-ghost shrink-0 !py-2.5">
+                回看一眼 <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ---------- 心事入口 ---------- */}
       <section id="topics" className="relative px-5 py-16 md:px-8 md:py-20">

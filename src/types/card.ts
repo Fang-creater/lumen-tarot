@@ -2,6 +2,13 @@ export type Suit = 'wands' | 'cups' | 'swords' | 'pentacles'
 export type Element = 'fire' | 'water' | 'air' | 'earth'
 export type Arcana = 'major' | 'minor'
 
+/** 逆位时按主题细分的透镜文本。 */
+export interface ReversedLens {
+  love: string
+  path: string
+  self: string
+}
+
 /** 单张牌的静态牌义数据。所有文本均为中文，第二人称、具体、非宿命论。 */
 export interface CardMeaning {
   /** 稳定 ID：major-00 … major-21；wands-01 … pentacles-14 */

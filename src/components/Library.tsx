@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ArrowLeft, Search, X, Sparkles } from 'lucide-react'
 import type { CardMeaning } from '../types/card'
 import { SUIT_LABEL } from '../data/deck'
 import CardArt from './CardArt'
+import { useFocusTrap } from '../lib/useFocusTrap'
 
 interface LibraryProps {
   deck: CardMeaning[]
@@ -46,19 +47,6 @@ export default function Library({ deck, onBack, onStart }: LibraryProps) {
       )
     })
   }, [deck, filter, query])
-
-  useEffect(() => {
-    if (!selected) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelected(null)
-    }
-    window.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [selected])
 
   return (
     <div className="relative z-10 px-5 pt-28 pb-24 md:px-8">
@@ -141,13 +129,20 @@ export default function Library({ deck, onBack, onStart }: LibraryProps) {
 }
 
 function CardSheet({ card, onClose }: { card: CardMeaning; onClose: () => void }) {
+  const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose)
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6">
       <button type="button" aria-label="关闭" className="absolute inset-0 cursor-default" onClick={onClose} />
-      <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-gold/20 bg-ink-2 sm:rounded-2xl">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`card-sheet-${card.id}`}
+        className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-gold/20 bg-ink-2 sm:rounded-2xl"
+      >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/8 bg-ink-2/95 px-5 py-4 backdrop-blur">
           <div className="flex items-baseline gap-3">
-            <span className="serif text-lg text-mist">{card.name}</span>
+            <span id={`card-sheet-${card.id}`} className="serif text-lg text-mist">{card.name}</span>
             <span className="font-display text-[0.62rem] tracking-[0.18em] text-muted uppercase">{card.nameEn}</span>
           </div>
           <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-muted hover:text-mist" aria-label="关闭">

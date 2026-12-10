@@ -423,6 +423,7 @@ export default function ReadingFlow({ deck, ai, initialTopic, onOpenSettings, on
             onOpenSettings={onOpenSettings}
             onRetry={() => reset(false)}
             onChatSaved={saveChat}
+            onActionSaved={onSaved}
             savedId={savedId.current}
           />
         )}

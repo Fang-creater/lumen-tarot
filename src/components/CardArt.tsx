@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { CardMeaning } from '../types/card'
 
 const GOLD = '#d6b57a'
@@ -486,8 +487,10 @@ interface CardArtProps {
 export default function CardArt({ card, reversed = false, className }: CardArtProps) {
   const color = SUIT_COLOR[card.suit ?? 'major'] ?? GOLD
   const n = Number(card.id.slice(-2))
-  const bgId = `bg-${card.id}`
-  const glowId = `glow-${card.id}`
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const bgId = `bg-${uid}`
+  const glowId = `glow-${uid}`
+  const clipId = `clip-${uid}`
 
   const bg: Record<string, [string, string, string]> = {
     fire: ['#2a1511', '#1a0d0d', 'rgba(225,154,109,0.30)'],
@@ -527,14 +530,14 @@ export default function CardArt({ card, reversed = false, className }: CardArtPr
           <stop offset="0%" stopColor={glow} />
           <stop offset="70%" stopColor="rgba(0,0,0,0)" />
         </radialGradient>
-        <clipPath id={`clip-${card.id}`}>
+        <clipPath id={clipId}>
           <rect x="0" y="0" width="240" height="400" rx="12" />
         </clipPath>
       </defs>
 
       <rect width="240" height="400" rx="12" fill={`url(#${bgId})`} />
       <rect width="240" height="400" rx="12" fill={`url(#${glowId})`} />
-      <g clipPath={`url(#clip-${card.id})`}>
+      <g clipPath={`url(#${clipId})`}>
         {dots.map((d, i) => (
           <circle key={i} cx={d.x} cy={d.y} r={d.r} fill={GOLD_SOFT} opacity={d.o} />
         ))}

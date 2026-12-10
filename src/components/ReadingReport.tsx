@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { X, Compass, Quote } from 'lucide-react'
 import type { Reading, ReadingCard } from '../lib/reading'
 import type { Spread } from '../data/spreads'
@@ -6,6 +6,7 @@ import { ELEMENT_META, TOPICS } from '../data/spreads'
 import type { Element } from '../types/card'
 import CardArt from './CardArt'
 import TarotCard from './TarotCard'
+import { useFocusTrap } from '../lib/useFocusTrap'
 
 interface ReadingReportProps {
   reading: Reading
@@ -23,19 +24,6 @@ const SYNTHESIS_META = [
 export default function ReadingReport({ reading, spread }: ReadingReportProps) {
   const [selected, setSelected] = useState<ReadingCard | null>(null)
   const topic = TOPICS.find((t) => t.id === reading.topic)
-
-  useEffect(() => {
-    if (!selected) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelected(null)
-    }
-    window.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [selected])
 
   const layoutClass =
     spread.layout === 'grid'
@@ -232,14 +220,22 @@ function dominantOf(reading: Reading): Element {
 }
 
 function CardDetail({ rc, topicLabel, onClose }: { rc: ReadingCard; topicLabel: string; onClose: () => void }) {
+  const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose)
+  const titleId = `card-detail-${rc.position.key}-${rc.card.id}`
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-6">
       <button type="button" aria-label="关闭" className="absolute inset-0 cursor-default" onClick={onClose} />
-      <div className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-gold/20 bg-ink-2 sm:rounded-2xl">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-gold/20 bg-ink-2 sm:rounded-2xl"
+      >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/8 bg-ink-2/95 px-5 py-4 backdrop-blur">
           <div className="flex items-baseline gap-3">
             <span className="text-[0.66rem] tracking-[0.22em] text-gold/70 uppercase">{rc.position.label}</span>
-            <span className="serif text-lg text-mist">{rc.card.name}</span>
+            <span id={titleId} className="serif text-lg text-mist">{rc.card.name}</span>
             <span className="text-[0.68rem] text-muted">{rc.reversed ? '逆位' : '正位'}</span>
           </div>
           <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-muted transition-colors hover:text-mist" aria-label="关闭">

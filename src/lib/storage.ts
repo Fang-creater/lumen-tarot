@@ -18,6 +18,28 @@ export interface SavedReading {
   aiText?: string
   chat: ChatMessage[]
   note?: string
+  /** 用户自己定的 72 小时行动 */
+  action?: string
+  /** 行动到期回看时间 */
+  actionDueAt?: number
+  /** 是否已完成行动；未回看时为空 */
+  actionDone?: boolean
+  /** 完成 72 小时回看的时间 */
+  actionReviewedAt?: number
+  /** 回看时写下的补充 */
+  actionNote?: string
+}
+
+export const FOLLOW_UP_MS = 72 * 60 * 60 * 1000
+
+export function isFollowUpDue(record: SavedReading, now = Date.now()): boolean {
+  return Boolean(record.action && record.actionDueAt && record.actionDueAt <= now && !record.actionReviewedAt)
+}
+
+export function followUpStatus(record: SavedReading, now = Date.now()): 'none' | 'pending' | 'due' | 'done' | 'missed' {
+  if (!record.action || !record.actionDueAt) return 'none'
+  if (record.actionReviewedAt) return record.actionDone ? 'done' : 'missed'
+  return record.actionDueAt <= now ? 'due' : 'pending'
 }
 
 const HISTORY_KEY = 'lumen.history.v1'

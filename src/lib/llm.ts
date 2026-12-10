@@ -7,6 +7,8 @@ export interface AiSettings {
   apiKey: string
   model: string
   temperature: number
+  /** 仅本地代理模式：服务端设置 PROXY_TOKEN 时填写 */
+  proxyToken: string
 }
 
 export const DEFAULT_AI: AiSettings = {
@@ -16,6 +18,7 @@ export const DEFAULT_AI: AiSettings = {
   apiKey: '',
   model: 'deepseek-flash',
   temperature: 0.85,
+  proxyToken: '',
 }
 
 const SETTINGS_KEY = 'lumen.ai.v1'
@@ -117,6 +120,7 @@ export async function streamChat({ settings, messages, onDelta, signal, maxToken
         headers['x-llm-base'] = settings.baseUrl
         headers['x-llm-key'] = settings.apiKey
         headers['x-llm-model'] = settings.model
+        if (settings.proxyToken.trim()) headers['x-proxy-token'] = settings.proxyToken.trim()
       } else {
         headers.Authorization = `Bearer ${settings.apiKey}`
       }

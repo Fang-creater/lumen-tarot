@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Header from './components/Header'
 import Starfield from './components/Starfield'
 import Home from './components/Home'
@@ -25,6 +25,12 @@ export default function App() {
   const [ai, setAi] = useState<AiSettings>(() => loadAiSettings())
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [archiveOpenId, setArchiveOpenId] = useState<string | null>(null)
+
+  const followUp = useMemo(() => {
+    const due = history.find((r) => r.action && r.actionDueAt && r.actionDueAt <= Date.now() && !r.actionReviewedAt)
+    return due ? { id: due.id, action: due.action as string, question: due.question } : null
+  }, [history])
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
@@ -36,7 +42,20 @@ export default function App() {
     setView('reading')
   }
 
-  const navigate = (next: 'home' | 'archive' | 'library') => setView(next)
+  const navigate = (next: 'home' | 'archive' | 'library') => {
+    setArchiveOpenId(null)
+    setView(next)
+  }
+
+  const openFollowUp = (id: string) => {
+    setArchiveOpenId(id)
+    setView('archive')
+  }
+
+  const openArchive = () => {
+    setArchiveOpenId(null)
+    setView('archive')
+  }
 
   const saveAi = (next: AiSettings) => {
     setAi(next)
@@ -45,6 +64,7 @@ export default function App() {
 
   const handleDelete = (id: string) => setHistory(deleteReading(id))
   const handleNote = (id: string, note: string) => setHistory(updateReading(id, { note }))
+  const handlePatch = (id: string, patch: Partial<SavedReading>) => setHistory(updateReading(id, patch))
   const handleClear = () => setHistory(clearHistory())
 
   const handleSaved = () => setHistory(loadHistory())
@@ -68,8 +88,10 @@ export default function App() {
           <Home
             deck={deckIndex.all}
             historyCount={history.length}
+            followUp={followUp}
+            onOpenFollowUp={openFollowUp}
             onStart={start}
-            onOpenArchive={() => setView('archive')}
+            onOpenArchive={openArchive}
             onOpenAbout={() => setAboutOpen(true)}
           />
         )}
@@ -88,12 +110,18 @@ export default function App() {
 
         {view === 'archive' && (
           <Archive
+            key={archiveOpenId ?? 'archive'}
             history={history}
             deck={deckIndex.all}
-            onBack={() => setView('home')}
+            initialOpenId={archiveOpenId}
+            onBack={() => {
+              setArchiveOpenId(null)
+              setView('home')
+            }}
             onStart={() => start(undefined)}
             onDelete={handleDelete}
             onNote={handleNote}
+            onPatch={handlePatch}
             onClear={handleClear}
           />
         )}
@@ -106,7 +134,7 @@ export default function App() {
       <Footer
         onAbout={() => setAboutOpen(true)}
         onSettings={() => setSettingsOpen(true)}
-        onArchive={() => setView('archive')}
+        onArchive={openArchive}
         onLibrary={() => setView('library')}
         aiReady={ai.enabled && Boolean(ai.apiKey)}
       />

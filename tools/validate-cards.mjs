@@ -3,7 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const dir = join(process.cwd(), 'src', 'data')
-const files = readdirSync(dir).filter((f) => f.endsWith('.ts') && !['deck.ts', 'spreads.ts', 'index.ts'].includes(f))
+const files = readdirSync(dir).filter(
+  (f) => f.endsWith('.ts') && !f.startsWith('reversed') && !['deck.ts', 'spreads.ts', 'index.ts'].includes(f),
+)
 
 const all = []
 let problems = 0
