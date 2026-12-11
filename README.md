@@ -273,6 +273,17 @@ node tools/shot.mjs --url http://127.0.0.1:8787 --out .shots/home.png --width 14
 
 ## 部署
 
+### 在线版
+
+HTML 版已经通过 GitHub Pages 部署：
+
+**https://fang-creater.github.io/lumen-tarot/**
+
+由 `.github/workflows/pages.yml` 在 `main` 更新时自动构建并发布。Pages 是纯静态托管，不包含 `server.mjs` 的 AI 代理，因此：
+
+- 本地镜读、抽牌、记录、牌库、72 小时跟进全部可用
+- AI 深读需要浏览器直连，且你的 API 服务必须允许 CORS；否则请使用下面的 Node 服务版本
+
 ### 纯静态
 
 ```bash
