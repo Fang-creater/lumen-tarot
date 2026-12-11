@@ -1,0 +1,99 @@
+/* Web-only legibility pass.
+   The Android shell has its own overrides in mobile/src/index.css.
+   This file is imported only by the HTML entry (src/main.tsx). */
+
+:root {
+  --color-mist: #eee9f8;
+  --color-muted: #b6adc8;
+  --color-gold-soft: #f0dfbd;
+}
+
+#root {
+  color: var(--color-mist);
+}
+
+#root .text-mist {
+  color: #f2edff !important;
+}
+#root .text-mist\/65 {
+  color: rgb(242 237 255 / 0.82) !important;
+}
+#root .text-mist\/70 {
+  color: rgb(242 237 255 / 0.85) !important;
+}
+#root .text-mist\/72 {
+  color: rgb(242 237 255 / 0.87) !important;
+}
+#root .text-mist\/74 {
+  color: rgb(242 237 255 / 0.88) !important;
+}
+#root .text-mist\/75 {
+  color: rgb(242 237 255 / 0.89) !important;
+}
+#root .text-mist\/78 {
+  color: rgb(242 237 255 / 0.91) !important;
+}
+#root .text-mist\/80 {
+  color: rgb(242 237 255 / 0.93) !important;
+}
+#root .text-mist\/85 {
+  color: rgb(242 237 255 / 0.95) !important;
+}
+#root .text-mist\/90 {
+  color: rgb(242 237 255 / 0.97) !important;
+}
+
+#root .text-muted {
+  color: #bcb3ce !important;
+}
+#root .text-muted\/40 {
+  color: rgb(188 179 206 / 0.64) !important;
+}
+#root .text-muted\/45 {
+  color: rgb(188 179 206 / 0.68) !important;
+}
+#root .text-muted\/50 {
+  color: rgb(188 179 206 / 0.72) !important;
+}
+#root .text-muted\/55 {
+  color: rgb(188 179 206 / 0.76) !important;
+}
+#root .text-muted\/60 {
+  color: rgb(188 179 206 / 0.79) !important;
+}
+#root .text-muted\/65 {
+  color: rgb(188 179 206 / 0.82) !important;
+}
+#root .text-muted\/70 {
+  color: rgb(188 179 206 / 0.85) !important;
+}
+#root .text-muted\/75 {
+  color: rgb(188 179 206 / 0.88) !important;
+}
+#root .text-muted\/80 {
+  color: rgb(188 179 206 / 0.9) !important;
+}
+
+#root .text-gold\/50 {
+  color: rgb(226 198 145 / 0.78) !important;
+}
+#root .text-gold\/55 {
+  color: rgb(226 198 145 / 0.82) !important;
+}
+#root .text-gold\/60 {
+  color: rgb(226 198 145 / 0.85) !important;
+}
+#root .text-gold\/65 {
+  color: rgb(226 198 145 / 0.88) !important;
+}
+#root .text-gold\/70 {
+  color: rgb(226 198 145 / 0.9) !important;
+}
+
+#root input,
+#root textarea {
+  color: #f2edff;
+}
+#root ::placeholder {
+  color: rgb(188 179 206 / 0.7) !important;
+}
