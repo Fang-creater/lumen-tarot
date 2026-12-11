@@ -3,7 +3,7 @@
 
 /* ---------- Android App shell ---------- */
 :root {
-  --m-nav-h: 4.6rem;
+  --m-nav-h: 4.35rem;
   --m-safe-top: env(safe-area-inset-top, 0px);
   --m-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -103,8 +103,8 @@ button {
   right: 0;
   z-index: 40;
   padding-bottom: var(--m-safe-bottom);
-  background: rgba(8, 7, 15, 0.92);
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, rgba(12, 10, 22, 0.74), rgba(7, 6, 13, 0.96));
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
   backdrop-filter: blur(22px);
 }
 
@@ -114,7 +114,7 @@ button {
   display: flex;
   align-items: stretch;
   height: var(--m-nav-h);
-  padding: 0 0.4rem;
+  padding: 0 0.35rem;
 }
 
 .m-tab {
@@ -123,29 +123,42 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.22rem;
-  color: rgba(146, 138, 168, 0.78);
-  font-size: 0.62rem;
-  letter-spacing: 0.08em;
+  gap: 0.24rem;
+  color: rgba(180, 172, 198, 0.78);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
   transition: color 0.2s;
   position: relative;
 }
-.m-tab svg {
-  width: 1.25rem;
-  height: 1.25rem;
-  stroke-width: 1.5;
+.m-tab-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.5rem;
+  transition: transform 0.2s;
+}
+.m-tab-icon svg {
+  width: 1.32rem;
+  height: 1.32rem;
+  stroke-width: 1.45;
+}
+.m-tab:active .m-tab-icon {
+  transform: scale(0.94);
 }
 .m-tab-active {
-  color: var(--color-gold-soft);
+  color: #eeddba;
 }
 .m-tab-active::before {
   content: "";
   position: absolute;
-  top: 0.3rem;
-  width: 1.1rem;
-  height: 2px;
-  border-radius: 99px;
-  background: rgba(214, 181, 122, 0.85);
+  top: 0.34rem;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(214, 181, 122, 0.92);
+}
+.m-tab-active .m-tab-icon svg {
+  filter: drop-shadow(0 0 7px rgba(214, 181, 122, 0.28));
 }
 
 .m-section {
@@ -321,3 +334,58 @@ button {
   0%, 100% { opacity: 0.25; transform: translateY(0); }
   50% { opacity: 1; transform: translateY(-3px); }
 }
+
+/* ---------- Mobile legibility ----------
+   The Web palette is intentionally soft; on a phone in daylight it reads as
+   grey-on-black. Lift only the Android shell, never the HTML build. */
+.m-app {
+  --color-mist: #f4efff;
+  --color-muted: #c2b9d4;
+  color: var(--color-mist);
+}
+
+.m-app .text-mist { color: #f4efff !important; }
+.m-app .text-mist\/65 { color: rgb(244 239 255 / 0.82) !important; }
+.m-app .text-mist\/70 { color: rgb(244 239 255 / 0.85) !important; }
+.m-app .text-mist\/72 { color: rgb(244 239 255 / 0.87) !important; }
+.m-app .text-mist\/74 { color: rgb(244 239 255 / 0.88) !important; }
+.m-app .text-mist\/75 { color: rgb(244 239 255 / 0.89) !important; }
+.m-app .text-mist\/78 { color: rgb(244 239 255 / 0.91) !important; }
+.m-app .text-mist\/80 { color: rgb(244 239 255 / 0.93) !important; }
+.m-app .text-mist\/85 { color: rgb(244 239 255 / 0.95) !important; }
+.m-app .text-mist\/90 { color: rgb(244 239 255 / 0.97) !important; }
+
+.m-app .text-muted { color: #c2b9d4 !important; }
+.m-app .text-muted\/40 { color: rgb(194 185 212 / 0.66) !important; }
+.m-app .text-muted\/45 { color: rgb(194 185 212 / 0.7) !important; }
+.m-app .text-muted\/50 { color: rgb(194 185 212 / 0.74) !important; }
+.m-app .text-muted\/55 { color: rgb(194 185 212 / 0.78) !important; }
+.m-app .text-muted\/60 { color: rgb(194 185 212 / 0.81) !important; }
+.m-app .text-muted\/65 { color: rgb(194 185 212 / 0.84) !important; }
+.m-app .text-muted\/70 { color: rgb(194 185 212 / 0.86) !important; }
+.m-app .text-muted\/75 { color: rgb(194 185 212 / 0.88) !important; }
+.m-app .text-muted\/80 { color: rgb(194 185 212 / 0.9) !important; }
+
+.m-app .text-gold\/50 { color: rgb(226 198 145 / 0.76) !important; }
+.m-app .text-gold\/55 { color: rgb(226 198 145 / 0.8) !important; }
+.m-app .text-gold\/60 { color: rgb(226 198 145 / 0.83) !important; }
+.m-app .text-gold\/65 { color: rgb(226 198 145 / 0.86) !important; }
+.m-app .text-gold\/70 { color: rgb(226 198 145 / 0.88) !important; }
+.m-app .text-gold\/75 { color: rgb(226 198 145 / 0.9) !important; }
+.m-app .text-gold\/80 { color: rgb(226 198 145 / 0.92) !important; }
+
+.m-app input,
+.m-app textarea {
+  color: #f4efff;
+}
+.m-app ::placeholder {
+  color: rgb(194 185 212 / 0.72) !important;
+}
+.m-app .input-ink {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(8, 6, 14, 0.72);
+}
+.m-app .input-ink:focus {
+  border-color: rgba(214, 181, 122, 0.72);
+}
+

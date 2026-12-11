@@ -107,7 +107,7 @@ npm run android:apk
 
 - 包名：`com.fangcreater.lumen`
 - 名称：微光塔罗
-- 版本：1.1.0（versionCode 2）
+- 版本：1.1.1（versionCode 3）
 - minSdk 23 / targetSdk 35
 - 图标与启动图：`resources/icon.png`、`resources/splash.png`，可用 `npx capacitor-assets generate --android` 重新生成
 - 数据：只存在应用 WebView 的 localStorage；`android:allowBackup="false"`

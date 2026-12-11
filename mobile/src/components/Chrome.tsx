@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ChevronLeft, Home, LayoutGrid, NotebookText, Sparkles, UserRound } from 'lucide-react'
+import { BookHeart, ChevronLeft, Feather, Flower2, House, MoonStar } from 'lucide-react'
 
 export function ScreenHeader({
   title,
@@ -39,11 +39,12 @@ export function ScreenHeader({
 
 export type Tab = 'home' | 'records' | 'library' | 'settings'
 
-const TABS: { id: Tab; label: string; icon: typeof Home }[] = [
-  { id: 'home', label: '首页', icon: Home },
-  { id: 'records', label: '记录', icon: NotebookText },
-  { id: 'library', label: '牌库', icon: LayoutGrid },
-  { id: 'settings', label: '我的', icon: UserRound },
+const NAV_ITEMS: { id: Tab | 'draw'; label: string; icon: typeof House }[] = [
+  { id: 'home', label: '首页', icon: House },
+  { id: 'draw', label: '抽牌', icon: MoonStar },
+  { id: 'records', label: '记录', icon: BookHeart },
+  { id: 'library', label: '牌库', icon: Flower2 },
+  { id: 'settings', label: '我的', icon: Feather },
 ]
 
 export function BottomNav({
@@ -58,34 +59,21 @@ export function BottomNav({
   return (
     <nav className="m-tabbar" aria-label="主导航">
       <div className="m-tabbar-inner">
-        <button
-          type="button"
-          className={`m-tab ${active === 'home' ? 'm-tab-active' : ''}`}
-          onClick={() => onSelect('home')}
-          aria-current={active === 'home' ? 'page' : undefined}
-        >
-          <Home />
-          <span>首页</span>
-        </button>
-
-        <button type="button" className="m-tab" onClick={onStartReading} aria-label="开始抽牌">
-          <span className="relative -mt-4 flex h-12 w-12 items-center justify-center rounded-full border border-gold/55 bg-gradient-to-br from-[#e9d3a6] to-[#b8894b] text-[#191206] shadow-[0_12px_30px_-12px_rgba(214,181,122,0.9)]">
-            <Sparkles className="h-5 w-5" strokeWidth={1.8} />
-          </span>
-          <span className="-mt-0.5">抽牌</span>
-        </button>
-
-        {TABS.slice(1).map((item) => {
+        {NAV_ITEMS.map((item) => {
           const Icon = item.icon
+          const isActive = active === item.id
           return (
             <button
               key={item.id}
               type="button"
-              className={`m-tab ${active === item.id ? 'm-tab-active' : ''}`}
-              onClick={() => onSelect(item.id)}
-              aria-current={active === item.id ? 'page' : undefined}
+              className={`m-tab ${isActive ? 'm-tab-active' : ''}`}
+              onClick={() => (item.id === 'draw' ? onStartReading() : onSelect(item.id))}
+              aria-current={isActive ? 'page' : undefined}
+              aria-label={item.label}
             >
-              <Icon />
+              <span className="m-tab-icon">
+                <Icon />
+              </span>
               <span>{item.label}</span>
             </button>
           )
