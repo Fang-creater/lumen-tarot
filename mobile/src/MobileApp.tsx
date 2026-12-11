@@ -87,8 +87,7 @@ export default function MobileApp() {
       <div className="m-app-bg" />
       <main className="m-shell">
         <div className="m-content" ref={contentRef}>
-          {view.kind === 'tabs' && (
-            <>
+          {view.kind === 'tabs' && (            <>
               {view.tab === 'home' && (
                 <HomeScreen
                   deck={deck}
@@ -151,6 +150,8 @@ export default function MobileApp() {
 
           {view.kind === 'about' && <AboutScreen onBack={() => setView({ kind: 'tabs', tab: 'settings' })} />}
         </div>
+
+        <div id="m-footer-root" />
 
         {view.kind === 'tabs' && (
           <BottomNav

@@ -343,17 +343,19 @@ button {
 }
 
 .m-step-scroll {
-  padding-bottom: calc(6.2rem + var(--m-safe-bottom));
+  padding-bottom: calc(1.4rem + var(--m-safe-bottom));
 }
 
 .m-step-footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex-shrink: 0;
   z-index: 50;
   padding: 0.7rem 1.25rem calc(0.7rem + var(--m-safe-bottom));
-  background: linear-gradient(180deg, rgba(7, 6, 13, 0) 0%, rgba(7, 6, 13, 0.9) 26%, rgba(7, 6, 13, 0.98) 100%);
+  background: var(--paper, #f3ede2);
+  border-top: 1px solid var(--line, rgba(74, 55, 39, 0.16));
+}
+
+#m-footer-root {
+  flex-shrink: 0;
 }
 
 .m-step-footer-inner {
@@ -425,5 +427,335 @@ button {
 }
 .m-app .input-ink:focus {
   border-color: rgba(214, 181, 122, 0.72);
+}
+
+/* ============================================================
+   PAPER / INK THEME
+   A deliberately different visual language from the Web build:
+   warm paper, dark ink, terracotta accents, dark tarot cards as
+   the only deep visual anchors.
+   ============================================================ */
+
+.m-app {
+  --paper: #f3ede2;
+  --paper-2: #fbf7ef;
+  --paper-3: #eee4d5;
+  --ink: #231d18;
+  --ink-soft: #6f6154;
+  --line: rgba(74, 55, 39, 0.16);
+  --line-strong: rgba(74, 55, 39, 0.28);
+  --accent: #9a3e2f;
+  --accent-2: #b96a4e;
+  --color-mist: #28211b;
+  --color-muted: #756759;
+  --color-gold: #9a3e2f;
+  --color-gold-soft: #7e2e22;
+  --color-rose: #a64a3c;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.m-app-bg {
+  background:
+    radial-gradient(30rem 24rem at 92% -8%, rgba(205, 157, 122, 0.28), transparent 62%),
+    radial-gradient(26rem 22rem at -6% 10%, rgba(161, 137, 105, 0.18), transparent 60%),
+    linear-gradient(180deg, #f7f1e7 0%, #f3ede2 55%, #efe7da 100%);
+}
+
+.m-app .m-header {
+  padding-top: calc(var(--m-safe-top) + 1.05rem);
+  background: linear-gradient(180deg, rgba(247, 241, 231, 0.98) 0%, rgba(247, 241, 231, 0.9) 70%, rgba(247, 241, 231, 0) 100%);
+  border-bottom: 1px solid transparent;
+}
+.m-app .m-header-inner {
+  padding-top: 0.2rem;
+  padding-bottom: 0.7rem;
+}
+
+.m-app .eyebrow {
+  color: var(--accent);
+}
+.m-app .m-title {
+  color: var(--ink);
+  font-weight: 500;
+}
+.m-app .m-sub {
+  color: var(--ink-soft);
+}
+.m-app .m-icon-btn {
+  color: var(--ink-soft);
+  background: rgba(255, 250, 242, 0.64);
+  border-color: var(--line);
+}
+.m-app .m-icon-btn:active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(154, 62, 47, 0.06);
+}
+
+.m-app .m-card {
+  border: 1px solid var(--line);
+  background: linear-gradient(165deg, #fcf8f1, #f7f0e5);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) inset, 0 14px 30px -24px rgba(54, 38, 24, 0.55);
+}
+
+.m-app .m-section {
+  padding-top: 1.15rem;
+}
+.m-app .m-divider {
+  background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+}
+
+.m-app .text-mist {
+  color: #28211b !important;
+}
+.m-app .text-mist\/65 {
+  color: rgba(40, 33, 27, 0.78) !important;
+}
+.m-app .text-mist\/70 {
+  color: rgba(40, 33, 27, 0.8) !important;
+}
+.m-app .text-mist\/72 {
+  color: rgba(40, 33, 27, 0.82) !important;
+}
+.m-app .text-mist\/74 {
+  color: rgba(40, 33, 27, 0.84) !important;
+}
+.m-app .text-mist\/75 {
+  color: rgba(40, 33, 27, 0.85) !important;
+}
+.m-app .text-mist\/78 {
+  color: rgba(40, 33, 27, 0.87) !important;
+}
+.m-app .text-mist\/80 {
+  color: rgba(40, 33, 27, 0.9) !important;
+}
+.m-app .text-mist\/85 {
+  color: rgba(40, 33, 27, 0.92) !important;
+}
+.m-app .text-mist\/90 {
+  color: rgba(40, 33, 27, 0.95) !important;
+}
+
+.m-app .text-muted {
+  color: #756759 !important;
+}
+.m-app .text-muted\/40 {
+  color: rgba(117, 103, 89, 0.52) !important;
+}
+.m-app .text-muted\/45 {
+  color: rgba(117, 103, 89, 0.58) !important;
+}
+.m-app .text-muted\/50 {
+  color: rgba(117, 103, 89, 0.64) !important;
+}
+.m-app .text-muted\/55 {
+  color: rgba(117, 103, 89, 0.7) !important;
+}
+.m-app .text-muted\/60 {
+  color: rgba(117, 103, 89, 0.76) !important;
+}
+.m-app .text-muted\/65 {
+  color: rgba(117, 103, 89, 0.8) !important;
+}
+.m-app .text-muted\/70 {
+  color: rgba(117, 103, 89, 0.84) !important;
+}
+.m-app .text-muted\/75 {
+  color: rgba(117, 103, 89, 0.87) !important;
+}
+.m-app .text-muted\/80 {
+  color: rgba(117, 103, 89, 0.9) !important;
+}
+
+.m-app .text-gold {
+  color: var(--accent) !important;
+}
+.m-app .text-gold\/45 {
+  color: rgba(154, 62, 47, 0.55) !important;
+}
+.m-app .text-gold\/50 {
+  color: rgba(154, 62, 47, 0.62) !important;
+}
+.m-app .text-gold\/55 {
+  color: rgba(154, 62, 47, 0.68) !important;
+}
+.m-app .text-gold\/60 {
+  color: rgba(154, 62, 47, 0.74) !important;
+}
+.m-app .text-gold\/65 {
+  color: rgba(154, 62, 47, 0.8) !important;
+}
+.m-app .text-gold\/70 {
+  color: rgba(154, 62, 47, 0.86) !important;
+}
+.m-app .text-gold\/75 {
+  color: rgba(154, 62, 47, 0.9) !important;
+}
+.m-app .text-gold\/80 {
+  color: rgba(154, 62, 47, 0.94) !important;
+}
+.m-app .text-gold-soft {
+  color: #7e2e22 !important;
+}
+
+.m-app .text-rose {
+  color: #a64a3c !important;
+}
+.m-app .text-rose\/85 {
+  color: rgba(166, 74, 60, 0.9) !important;
+}
+
+/* Tailwind white-alpha surfaces were designed for the night palette. */
+.m-app [class*="border-white/"] {
+  border-color: var(--line) !important;
+}
+.m-app [class*="bg-white/"] {
+  background-color: rgba(255, 250, 242, 0.46) !important;
+}
+.m-app [class*="bg-black/"] {
+  background-color: rgba(80, 60, 43, 0.045) !important;
+}
+.m-app .bg-gold\/8,
+.m-app .bg-gold\/10 {
+  background-color: rgba(154, 62, 47, 0.075) !important;
+}
+.m-app .bg-gold {
+  background-color: var(--accent) !important;
+}
+.m-app .bg-ink {
+  background-color: var(--paper-2) !important;
+}
+
+.m-app .text-ink {
+  color: var(--paper-2) !important;
+}
+
+.m-app .btn-gold {
+  background: linear-gradient(180deg, #2c241e, #1d1713);
+  border-color: #2c241e;
+  color: #faf3e8;
+  box-shadow: 0 16px 30px -18px rgba(35, 25, 18, 0.75), 0 1px 0 rgba(255, 255, 255, 0.16) inset;
+}
+.m-app .btn-gold:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 18px 34px -18px rgba(35, 25, 18, 0.8);
+}
+.m-app .btn-gold:disabled {
+  opacity: 0.38;
+  filter: none;
+}
+.m-app .btn-ghost {
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: rgba(255, 250, 242, 0.45);
+}
+.m-app .btn-ghost:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(154, 62, 47, 0.055);
+}
+.m-app .btn-quiet {
+  color: var(--ink-soft);
+}
+.m-app .btn-quiet:hover {
+  color: var(--accent);
+}
+
+.m-app .chip {
+  color: var(--ink-soft);
+  border-color: var(--line);
+  background: rgba(255, 250, 242, 0.5);
+}
+.m-app .chip:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.m-app .chip-on {
+  color: #fff8ee;
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.m-app .input-ink {
+  color: var(--ink);
+  border-color: var(--line);
+  background: rgba(255, 251, 244, 0.78);
+}
+.m-app .input-ink::placeholder {
+  color: rgba(117, 103, 89, 0.52);
+}
+.m-app .input-ink:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(154, 62, 47, 0.07);
+}
+.m-app input,
+.m-app textarea {
+  color: var(--ink);
+}
+.m-app ::placeholder {
+  color: rgba(117, 103, 89, 0.52) !important;
+}
+
+.m-app .m-tabbar {
+  background: rgba(248, 243, 234, 0.96);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -12px 30px -26px rgba(54, 38, 24, 0.5);
+}
+.m-app .m-tab {
+  color: rgba(94, 80, 67, 0.68);
+}
+.m-app .m-tab-active {
+  color: var(--accent);
+}
+.m-app .m-tab-active::before {
+  background: var(--accent);
+}
+.m-app .m-tab-active .m-tab-icon svg {
+  filter: none;
+}
+
+.m-app .m-step-footer {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.m-app .m-sheet {
+  background: var(--paper-2);
+  border-color: var(--line);
+  box-shadow: 0 -24px 60px -28px rgba(38, 27, 18, 0.55);
+}
+.m-app .m-sheet-backdrop {
+  background: rgba(39, 29, 21, 0.38);
+}
+.m-app .m-sheet-head {
+  background: rgba(251, 247, 239, 0.96);
+  border-color: var(--line);
+}
+
+.m-app .card-face {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 18px 32px -22px rgba(35, 25, 18, 0.8);
+}
+.m-app .card-face:hover {
+  box-shadow: 0 22px 40px -22px rgba(35, 25, 18, 0.8), 0 0 0 1px rgba(154, 62, 47, 0.55);
+}
+
+.m-app .m-scroll-x {
+  padding-bottom: 0.5rem;
+}
+
+.m-app .m-switch {
+  background: rgba(74, 55, 39, 0.16) !important;
+  border: 1px solid var(--line);
+}
+.m-app .m-switch[aria-checked="true"] {
+  background: var(--accent) !important;
+  border-color: var(--accent);
+}
+.m-app .m-switch-knob {
+  background: #fffaf2 !important;
+  border: 1px solid rgba(74, 55, 39, 0.12);
+  box-shadow: 0 2px 5px rgba(54, 38, 24, 0.2);
 }
 

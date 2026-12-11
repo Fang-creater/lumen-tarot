@@ -21,7 +21,7 @@ export default function CardSheet({ card, reversed = false, position, lens, core
     <div className="m-sheet-backdrop">
       <button type="button" aria-label="关闭" className="absolute inset-0 cursor-default" onClick={onClose} />
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className="m-sheet relative">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/8 bg-[#0c0a15]/95 px-5 py-4 backdrop-blur">
+        <div className="m-sheet-head sticky top-0 z-10 flex items-center justify-between border-b px-5 py-4 backdrop-blur">
           <div className="min-w-0">
             <div className="flex items-baseline gap-2">
               <span id={titleId} className="serif text-xl text-mist">{card.name}</span>

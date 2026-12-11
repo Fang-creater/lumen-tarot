@@ -98,20 +98,25 @@ npm run android:apk
 **移动端设计**
 
 - 底部五个入口：首页、抽牌、记录、牌库、我的
+- **暖纸 / 墨色的塔罗手帐视觉**，与 Web 端的夜间星图金完全分开；深色牌面是唯一的深色锚点
 - 内容区独立滚动，底部导航是布局中的兄弟节点，不会盖住正文
 - 首页压缩为手机首屏：情绪问候 + 主按钮 + 今日一牌 + 2×2 主题入口
 - 抽牌是独立的全屏流程：问题 → 牌阵 → 洗牌选牌 → 翻牌 → 解读
 - 选牌改为 4 列牌背网格，不再使用桌面式的扇形小牌
-- 问题页与牌阵页的主按钮固定在底部，表单内容在其上方滚动
+- 问题页与牌阵页的主按钮位于内容区之外的固定底栏，表单在按钮上方滚动
 - 解读页为移动端专用的卡片、折叠逐牌、时间线综合解读，而不是桌面双栏
 - 牌库为 2 列卡片网格 + 底部详情 sheet
 - 支持 Android 系统返回键：详情页返回上一级，首页再按退出
+
+**设计参考**
+
+移动端取「卡牌优先 + 编辑排版 + 手帐感」的方向，参考了 Golden Thread Tarot 的卡牌与日记体验、Labyrinthos 的每日一牌结构、Co-Star 的编辑式大字号排版，以及 GitHub 上若干开源 React / Flutter 塔罗项目的移动端流程；没有复制任何第三方插图或代码。
 
 **App 信息**
 
 - 包名：`com.fangcreater.lumen`
 - 名称：微光塔罗
-- 版本：1.1.2（versionCode 4）
+- 版本：1.2.0（versionCode 5）
 - minSdk 23 / targetSdk 35
 - 图标与启动图：`resources/icon.png`、`resources/splash.png`，可用 `npx capacitor-assets generate --android` 重新生成
 - 数据：只存在应用 WebView 的 localStorage；`android:allowBackup="false"`

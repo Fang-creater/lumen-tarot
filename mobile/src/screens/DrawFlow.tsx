@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowRight, Check, RotateCcw, Sparkles, Wind, Wand2 } from 'lucide-react'
 import type { CardMeaning } from '../../../src/types/card'
 import type { Spread, TopicId } from '../../../src/data/spreads'
@@ -54,6 +55,11 @@ export default function DrawFlow({
   const spread = SPREADS.find((s) => s.id === spreadId) ?? SPREADS[1]
   const safety = checkSafety(`${question} ${anchor}`)
   const crisis = safety?.kind === 'crisis' ? safety : null
+  const [footerRoot, setFooterRoot] = useState<HTMLElement | null>(null)
+
+  useEffect(() => {
+    setFooterRoot(document.getElementById('m-footer-root'))
+  }, [])
 
   useEffect(() => {
     if (spreadTouched) return
@@ -371,30 +377,34 @@ export default function DrawFlow({
         />
       )}
 
-      {step === 'ask' && !crisis && (
-        <div className="m-step-footer">
-          <div className="m-step-footer-inner">
-            <button
-              type="button"
-              disabled={question.trim().length < 4}
-              onClick={() => setStep('spread')}
-              className="btn-gold w-full !py-3.5"
-            >
-              下一步 · 选牌阵 <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
+      {step === 'ask' && !crisis && footerRoot &&
+        createPortal(
+          <div className="m-step-footer">
+            <div className="m-step-footer-inner">
+              <button
+                type="button"
+                disabled={question.trim().length < 4}
+                onClick={() => setStep('spread')}
+                className="btn-gold w-full !py-3.5"
+              >
+                下一步 · 选牌阵 <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>,
+          footerRoot,
+        )}
 
-      {step === 'spread' && (
-        <div className="m-step-footer">
-          <div className="m-step-footer-inner">
-            <button type="button" onClick={beginDraw} className="btn-gold w-full !py-3.5">
-              洗牌 · 抽 {spread.count} 张 <Sparkles className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
+      {step === 'spread' && footerRoot &&
+        createPortal(
+          <div className="m-step-footer">
+            <div className="m-step-footer-inner">
+              <button type="button" onClick={beginDraw} className="btn-gold w-full !py-3.5">
+                洗牌 · 抽 {spread.count} 张 <Sparkles className="h-4 w-4" />
+              </button>
+            </div>
+          </div>,
+          footerRoot,
+        )}
     </div>
   )
 }

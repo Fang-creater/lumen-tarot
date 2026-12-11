@@ -83,10 +83,10 @@ export default function SettingsScreen({
               role="switch"
               aria-checked={draft.enabled}
               onClick={() => update('enabled', !draft.enabled)}
-              className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${draft.enabled ? 'bg-gold/70' : 'bg-white/12'}`}
+              className={`m-switch relative h-6 w-11 shrink-0 rounded-full transition-colors ${draft.enabled ? 'bg-gold/70' : 'bg-white/12'}`}
             >
               <span
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-ink shadow transition-all ${draft.enabled ? 'left-[1.4rem]' : 'left-0.5'}`}
+                className={`m-switch-knob absolute top-0.5 h-5 w-5 rounded-full bg-ink shadow transition-all ${draft.enabled ? 'left-[1.4rem]' : 'left-0.5'}`}
               />
             </button>
           </div>
@@ -218,7 +218,7 @@ export default function SettingsScreen({
         </div>
 
         <p className="mt-6 text-center text-[0.6rem] tracking-[0.08em] text-muted/40">
-          微光塔罗 LUMEN · v1.1.2 · © 2026 Fang-creater
+          微光塔罗 LUMEN · v1.2.0 · © 2026 Fang-creater
         </p>
       </div>
     </div>
