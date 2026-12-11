@@ -218,7 +218,7 @@ export default function SettingsScreen({
         </div>
 
         <p className="mt-6 text-center text-[0.6rem] tracking-[0.08em] text-muted/40">
-          微光塔罗 LUMEN · v1.0.0 · © 2026 Fang-creater
+          微光塔罗 LUMEN · v1.1.0 · © 2026 Fang-creater
         </p>
       </div>
     </div>
