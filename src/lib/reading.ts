@@ -317,7 +317,7 @@ export function buildReading(input: ReadingInput): Reading {
     turnCard,
   )}：${firstClause(turnCard.core)}。这张牌给你的不是「等」，而是一个可以主动调整的角度——把注意力从「ta 会不会」移回「我愿不愿意」。`
 
-  const exit = `出口要收窄成一件能做的小事：${exitCard.card.advice}。不要把它理解成必须完成的任务，它更像一次实验——做完之后，记录一下你的身体和情绪是变松了，还是更紧了。`
+  const exit = `出口要收窄成一件能做的小事：${exitCard.card.advice.replace(/[。！？!?]+$/g, '')}。不要把它理解成必须完成的任务，它更像一次实验——做完之后，记录一下你的身体和情绪是变松了，还是更紧了。`
 
   const echoBody = anchor
     ? `你写下「${anchor.slice(0, 26)}${anchor.length > 26 ? '…' : ''}」。这段话里最值得被看见的，不是事件本身，而是它让你开始怀疑自己。牌面这次没有替你判断对错，它只是把「你还在乎什么」照了出来。`

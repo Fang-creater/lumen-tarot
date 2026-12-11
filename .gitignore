@@ -11,6 +11,7 @@ dist-ssr
 *.log
 .npm-cache
 .shots
+.shots-mobile
 .browser-profile
 android/.gradle
 android/build
@@ -18,3 +19,5 @@ android/app/build
 android/local.properties
 android/app/src/main/assets/public
 release
+mobile/dist
+dist-mobile

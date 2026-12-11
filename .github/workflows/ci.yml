@@ -24,3 +24,4 @@ jobs:
       - run: npm test
       - run: node tools/validate-cards.mjs
       - run: npm run build
+      - run: npm run build:mobile

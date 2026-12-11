@@ -26,11 +26,14 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "android:sync": "npm run build && cap sync android",
+    "build:mobile": "node tools/clean-mobile.mjs && vite build --config vite.mobile.config.ts",
+    "dev:mobile": "vite --config vite.mobile.config.ts",
+    "android:sync": "npm run build:mobile && node tools/clean-android.mjs && cap sync android",
     "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
     "@capacitor/core": "^7.6.11",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",

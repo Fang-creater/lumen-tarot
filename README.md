@@ -66,6 +66,8 @@ LUMEN 把塔罗还原成一面镜子：牌面提供象征，你把自己的处�
 
 ## Android APK
 
+APK 使用**独立的移动端界面**（`mobile/`）：底部导航、全屏页面流、移动端字号与触控布局，不是桌面 Web 页面的直接缩放。Web 版仍使用 `src/`，两者共享 78 张牌、抽牌算法、本地镜读引擎和存储结构。
+
 仓库包含 `android/` Capacitor 工程，可直接用 Android Studio 打开，也可以命令行构建。
 
 要求：
@@ -77,16 +79,29 @@ LUMEN 把塔罗还原成一面镜子：牌面提供象征，你把自己的处�
 
 ```bash
 npm install
-npm run build
-npx cap sync android
+npm run android:sync     # 构建 mobile/dist 并同步到 android/
 cd android
 gradlew.bat assembleDebug
 # Windows PowerShell: .\gradlew.bat assembleDebug
 ```
 
+也可以直接：
+
+```bash
+npm run android:apk
+```
+
 产物：`android/app/build/outputs/apk/debug/app-debug.apk`。
 
 `android/local.properties` 需要指向本机 SDK（Android Studio 会自动生成；命令行可写 `sdk.dir=D\:\\Android\\Sdk`），该文件已在 `.gitignore` 中。若项目路径含中文，`android/gradle.properties` 已设置 `android.overridePathCheck=true`。
+
+**移动端设计**
+
+- 底部五个入口：首页、抽牌、记录、牌库、我的
+- 抽牌是独立的全屏流程：问题 → 牌阵 → 洗牌选牌 → 翻牌 → 解读
+- 解读页为移动端专用的卡片、折叠逐牌、时间线综合解读，而不是桌面双栏
+- 牌库为 2 列卡片网格 + 底部详情 sheet
+- 支持 Android 系统返回键：详情页返回上一级，首页再按退出
 
 **App 信息**
 
@@ -95,7 +110,7 @@ gradlew.bat assembleDebug
 - 版本：1.0.0（versionCode 1）
 - minSdk 23 / targetSdk 35
 - 图标与启动图：`resources/icon.png`、`resources/splash.png`，可用 `npx capacitor-assets generate --android` 重新生成
-- 数据：仍只存在应用 WebView 的 localStorage；`android:allowBackup="false"`
+- 数据：只存在应用 WebView 的 localStorage；`android:allowBackup="false"`
 
 **Android 里的 AI**
 
@@ -178,22 +193,30 @@ ollama serve                   # 默认 http://127.0.0.1:11434
 
 ```text
 lumen-tarot/
-├─ src/
-│  ├─ components/      # 页面、抽牌流程、解读报告、牌库、SVG 卡牌
+├─ src/                # Web 版 React 界面与共享组件
+│  ├─ components/
 │  ├─ data/            # 78 张牌义、逆位透镜、牌阵、牌库索引
 │  ├─ lib/             # 抽牌、本地镜读、AI 客户端、提示词、存储、安全、焦点陷阱
 │  ├─ types/
 │  ├─ App.tsx
 │  └─ index.css
+├─ mobile/             # Android APK 专用的移动端 React 界面
+│  ├─ src/
+│  │  ├─ screens/      # 首页、抽牌流程、解读、记录、牌库、设置
+│  │  ├─ components/   # 底部导航、报告、卡牌详情、AI 深读、追问
+│  │  ├─ MobileApp.tsx
+│  │  └─ index.css
+│  └─ index.html
 ├─ tests/              # Vitest：抽牌、解读、逆位数据、安全、代理策略、72h 跟进
-├─ tools/              # 数据体检、端到端测试、AI 链路测试、72h 跟进测试、截图工具
+├─ tools/              # 数据体检、端到端测试、AI 链路测试、移动端冒烟、截图工具
 ├─ android/            # Capacitor Android 工程（Gradle、图标、启动图）
 ├─ resources/          # 图标与启动图源文件
 ├─ .github/workflows/  # CI：typecheck、单测、牌库体检、构建
 ├─ public/
 ├─ server.mjs          # 静态托管 + AI 代理（零依赖）
 ├─ server-security.mjs # 上游白名单、SSRF 防护、限流
-├─ vite.config.ts
+├─ vite.config.ts      # Web 版构建
+├─ vite.mobile.config.ts # APK 移动端构建
 └─ package.json
 ```
 
@@ -229,7 +252,10 @@ node tools/e2e.mjs
 # 4. 72 小时跟进 + 焦点陷阱 + SVG ID（需先 npm start）
 node tools/followup-test.mjs
 
-# 5. AI 代理链路（mock 上游 + 流式渲染，需先 npm start）
+# 5. 移动端 UI 冒烟（需先 serve mobile/dist，例如 python -m http.server 5280 --directory mobile/dist）
+node tools/mobile-e2e.mjs
+
+# 6. AI 代理链路（mock 上游 + 流式渲染，需先 npm start）
 node tools/ai-test.mjs
 ```
 
