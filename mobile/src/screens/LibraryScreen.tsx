@@ -59,13 +59,13 @@ export default function LibraryScreen({ deck }: { deck: CardMeaning[] }) {
         </div>
       </div>
 
-      <div className="m-chip-row px-5 pb-2">
+      <div className="flex flex-wrap gap-2 px-5 pb-2">
         {FILTERS.map((f) => (
           <button
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
-            className={`chip shrink-0 !text-[0.7rem] ${filter === f.id ? 'chip-on' : ''}`}
+            className={`chip !text-[0.7rem] ${filter === f.id ? 'chip-on' : ''}`}
           >
             {f.label}
           </button>

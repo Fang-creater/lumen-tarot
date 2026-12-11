@@ -98,7 +98,11 @@ npm run android:apk
 **移动端设计**
 
 - 底部五个入口：首页、抽牌、记录、牌库、我的
+- 内容区独立滚动，底部导航是布局中的兄弟节点，不会盖住正文
+- 首页压缩为手机首屏：情绪问候 + 主按钮 + 今日一牌 + 2×2 主题入口
 - 抽牌是独立的全屏流程：问题 → 牌阵 → 洗牌选牌 → 翻牌 → 解读
+- 选牌改为 4 列牌背网格，不再使用桌面式的扇形小牌
+- 问题页与牌阵页的主按钮固定在底部，表单内容在其上方滚动
 - 解读页为移动端专用的卡片、折叠逐牌、时间线综合解读，而不是桌面双栏
 - 牌库为 2 列卡片网格 + 底部详情 sheet
 - 支持 Android 系统返回键：详情页返回上一级，首页再按退出
@@ -107,7 +111,7 @@ npm run android:apk
 
 - 包名：`com.fangcreater.lumen`
 - 名称：微光塔罗
-- 版本：1.1.1（versionCode 3）
+- 版本：1.1.2（versionCode 4）
 - minSdk 23 / targetSdk 35
 - 图标与启动图：`resources/icon.png`、`resources/splash.png`，可用 `npx capacitor-assets generate --android` 重新生成
 - 数据：只存在应用 WebView 的 localStorage；`android:allowBackup="false"`

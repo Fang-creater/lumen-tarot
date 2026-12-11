@@ -86,17 +86,11 @@ export default function HomeScreen({
         }
       />
 
-      <div className="px-5 pt-2">
-        <p className="text-[0.72rem] tracking-[0.18em] text-gold/65">{greeting()}</p>
-        <h2 className="m-title mt-2 text-[2rem] leading-[1.35]">
-          此刻，
-          <br />
-          想聊点什么？
-        </h2>
-        <p className="m-sub mt-3 max-w-[19rem]">
-          把还说不出口的那部分，放到牌面上。塔罗不替你决定，只帮你看清此刻。
-        </p>
-        <button type="button" onClick={() => onStart()} className="btn-gold mt-5 w-full !py-3.5">
+      <div className="px-5 pt-1">
+        <p className="text-[0.7rem] tracking-[0.18em] text-gold/65">{greeting()}</p>
+        <h2 className="m-title mt-1.5 text-[1.5rem] leading-[1.4]">此刻，想聊点什么？</h2>
+        <p className="m-sub mt-2 max-w-[19rem]">把还说不出口的部分，放到牌面上。</p>
+        <button type="button" onClick={() => onStart()} className="btn-gold mt-3.5 w-full !py-3">
           开始一次抽牌 <ArrowRight className="h-4 w-4" />
         </button>
       </div>
@@ -134,9 +128,9 @@ export default function HomeScreen({
           </div>
           <span className="text-[0.62rem] tracking-[0.1em] text-muted/60">{today}</span>
         </div>
-        <div className="m-card p-4">
-          <div className="flex gap-4">
-            <div className="w-[5.6rem] shrink-0">
+        <div className="m-card p-3">
+          <div className="flex gap-3">
+            <div className="w-[4.2rem] shrink-0">
               {reported ? (
                 <div className="card-face">
                   <CardArt card={dailyCard} reversed={orientation === 'reversed'} />
@@ -151,19 +145,17 @@ export default function HomeScreen({
               {reported ? (
                 <>
                   <div className="flex items-baseline gap-2">
-                    <p className="serif text-[1rem] text-gold-soft">{dailyCard.name}</p>
-                    <span className="text-[0.6rem] text-muted">{orientation === 'reversed' ? '逆位' : '正位'}</span>
+                    <p className="serif text-[0.94rem] text-gold-soft">{dailyCard.name}</p>
+                    <span className="text-[0.58rem] text-muted">{orientation === 'reversed' ? '逆位' : '正位'}</span>
                   </div>
-                  <p className="mt-2 line-clamp-4 text-[0.78rem] leading-[1.85] text-mist/75">{dailyText}</p>
-                  <p className="serif mt-2 text-[0.76rem] text-rose/80">「{dailyCard.prompt}」</p>
+                  <p className="mt-1.5 line-clamp-3 text-[0.74rem] leading-[1.8] text-mist/75">{dailyText}</p>
+                  <p className="serif mt-1.5 line-clamp-1 text-[0.72rem] text-rose/80">「{dailyCard.prompt}」</p>
                 </>
               ) : (
                 <>
-                  <p className="serif text-[1rem] text-mist">牌面还盖着</p>
-                  <p className="mt-1.5 text-[0.76rem] leading-[1.8] text-muted">
-                    先深呼吸一次，翻开今天的一张提醒。它不是判决。
-                  </p>
-                  <button type="button" onClick={revealDaily} className="btn-ghost mt-3 !px-3 !py-2 !text-[0.72rem]">
+                  <p className="serif text-[0.94rem] text-mist">牌面还盖着</p>
+                  <p className="mt-1 text-[0.72rem] leading-[1.7] text-muted">先深呼吸，翻开今天的提醒。</p>
+                  <button type="button" onClick={revealDaily} className="btn-ghost mt-2.5 !px-3 !py-1.5 !text-[0.68rem]">
                     翻开
                   </button>
                 </>
@@ -188,13 +180,13 @@ export default function HomeScreen({
                 key={topic.id}
                 type="button"
                 onClick={() => onStart(topic.id)}
-                className="m-card p-4 text-left"
+                className="m-card p-3.5 text-left"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-gold/25 text-gold-soft/85">
-                  <Icon className="h-4 w-4" strokeWidth={1.4} />
+                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-gold/25 text-gold-soft/85">
+                  <Icon className="h-3.5 w-3.5" strokeWidth={1.4} />
                 </span>
-                <span className="serif mt-3 block text-[0.94rem] text-mist">{topic.label}</span>
-                <span className="mt-1 block text-[0.66rem] leading-[1.7] text-muted">{topic.desc}</span>
+                <span className="serif mt-2 block text-[0.88rem] text-mist">{topic.label}</span>
+                <span className="mt-0.5 line-clamp-2 block text-[0.62rem] leading-[1.6] text-muted">{topic.desc}</span>
               </button>
             )
           })}

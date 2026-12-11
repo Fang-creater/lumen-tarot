@@ -79,10 +79,18 @@ try {
   await clickText('阅读这次解读')
   await sleep(1000)
   await shot('07-result-top')
-  await page.evaluate(() => window.scrollTo(0, 900))
+  await page.evaluate(() => {
+    const el = document.querySelector('.m-content')
+    if (el) el.scrollTo(0, 900)
+    else window.scrollTo(0, 900)
+  })
   await sleep(500)
   await shot('08-result-report')
-  await page.evaluate(() => window.scrollTo(0, 1900))
+  await page.evaluate(() => {
+    const el = document.querySelector('.m-content')
+    if (el) el.scrollTo(0, 1900)
+    else window.scrollTo(0, 1900)
+  })
   await sleep(500)
   await shot('09-result-synthesis')
 
@@ -97,7 +105,11 @@ try {
   await page.type('input[aria-label="接下来 72 小时要做的事"]', '周二 20:00 前给他发一条明确的消息')
   await clickText('存下')
   await sleep(600)
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await page.evaluate(() => {
+    const el = document.querySelector('.m-content')
+    if (el) el.scrollTo(0, el.scrollHeight)
+    else window.scrollTo(0, document.body.scrollHeight)
+  })
   await sleep(500)
   await clickText('回首页', true)
   await sleep(700)

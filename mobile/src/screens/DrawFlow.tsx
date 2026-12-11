@@ -10,13 +10,13 @@ import type { DrawResult } from '../../../src/lib/draw'
 import { buildReading } from '../../../src/lib/reading'
 import { addReading, newId } from '../../../src/lib/storage'
 import { ScreenHeader } from '../components/Chrome'
-import TarotCard from '../../../src/components/TarotCard'
+import TarotCard, { CardBack } from '../../../src/components/TarotCard'
 import ResultScreen from './ResultScreen'
 
 type Step = 'ask' | 'spread' | 'draw' | 'result'
 
 const MOODS = ['有点焦虑', '疲惫', '期待又害怕', '平静', '说不清']
-const FAN_SIZE = 17
+const FAN_SIZE = 16
 
 function fanIndices() {
   return Array.from({ length: FAN_SIZE }, (_, i) => i)
@@ -62,7 +62,7 @@ export default function DrawFlow({
   }, [topic, spreadTouched])
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' })
+    document.querySelector('.m-content')?.scrollTo({ top: 0, behavior: 'auto' })
   }, [step])
 
   useEffect(() => {
@@ -210,16 +210,16 @@ export default function DrawFlow({
       />
 
       {step === 'ask' && (
-        <div className="m-fade-slide px-5 pt-1">
+        <div className="m-fade-slide m-step-scroll px-5 pt-1">
           <p className="m-sub">问题越具体，牌面越容易回扣。避免「我的未来会怎样」，试着写成「这周我要不要主动约他见一面」。</p>
 
-          <div className="m-chip-row mt-4">
+          <div className="mt-4 flex flex-wrap gap-2">
             {TOPICS.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setTopic(item.id)}
-                className={`chip shrink-0 !text-[0.72rem] ${topic === item.id ? 'chip-on' : ''}`}
+                className={`chip !text-[0.72rem] ${topic === item.id ? 'chip-on' : ''}`}
               >
                 {item.label}
               </button>
@@ -245,9 +245,9 @@ export default function DrawFlow({
 
             <div className="mt-3">
               <p className="text-[0.62rem] text-muted/65">点一句换成自己的：</p>
-              <div className="m-chip-row mt-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 {(TOPICS.find((t) => t.id === topic)?.examples ?? []).map((ex) => (
-                  <button key={ex} type="button" onClick={() => setQuestion(ex)} className="chip shrink-0 !text-[0.68rem]">
+                  <button key={ex} type="button" onClick={() => setQuestion(ex)} className="chip !text-[0.68rem]">
                     {ex.length > 22 ? `${ex.slice(0, 22)}…` : ex}
                   </button>
                 ))}
@@ -268,13 +268,13 @@ export default function DrawFlow({
               className="input-ink mt-2 !py-2.5 !text-[0.8rem]"
             />
             <p className="mt-4 text-[0.62rem] tracking-[0.18em] text-gold/70 uppercase">此刻的心情</p>
-            <div className="m-chip-row mt-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               {MOODS.map((item) => (
                 <button
                   key={item}
                   type="button"
                   onClick={() => setMood(mood === item ? '' : item)}
-                  className={`chip shrink-0 !text-[0.68rem] ${mood === item ? 'chip-on' : ''}`}
+                  className={`chip !text-[0.68rem] ${mood === item ? 'chip-on' : ''}`}
                 >
                   {item}
                 </button>
@@ -306,17 +306,11 @@ export default function DrawFlow({
               </div>
             </div>
           )}
-
-          {!crisis && (
-            <button type="button" disabled={question.trim().length < 4} onClick={() => setStep('spread')} className="btn-gold mt-5 w-full !py-3.5">
-              下一步 · 选牌阵 <ArrowRight className="h-4 w-4" />
-            </button>
-          )}
         </div>
       )}
 
       {step === 'spread' && (
-        <div className="m-fade-slide px-5 pt-1">
+        <div className="m-fade-slide m-step-scroll px-5 pt-1">
           <p className="m-sub">牌阵不是越多越好。选一个和你的问题形状相近的，解读会更集中。</p>
           <div className="mt-4 space-y-2.5">
             {SPREADS.map((s) => {
@@ -360,9 +354,6 @@ export default function DrawFlow({
               )
             })}
           </div>
-          <button type="button" onClick={beginDraw} className="btn-gold mt-5 w-full !py-3.5">
-            洗牌 · 抽 {spread.count} 张 <Sparkles className="h-4 w-4" />
-          </button>
         </div>
       )}
 
@@ -378,6 +369,31 @@ export default function DrawFlow({
           onOpen={openReading}
           onReveal={() => setFlipped(spread.count)}
         />
+      )}
+
+      {step === 'ask' && !crisis && (
+        <div className="m-step-footer">
+          <div className="m-step-footer-inner">
+            <button
+              type="button"
+              disabled={question.trim().length < 4}
+              onClick={() => setStep('spread')}
+              className="btn-gold w-full !py-3.5"
+            >
+              下一步 · 选牌阵 <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 'spread' && (
+        <div className="m-step-footer">
+          <div className="m-step-footer-inner">
+            <button type="button" onClick={beginDraw} className="btn-gold w-full !py-3.5">
+              洗牌 · 抽 {spread.count} 张 <Sparkles className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
       )}
     </div>
   )
@@ -408,54 +424,54 @@ function DrawStep({
   const allFlipped = flipped >= spread.count
 
   return (
-    <div className="m-fade-slide m-draw-screen px-5 pt-1">
+    <div className="m-fade-slide px-5 pt-1">
       <p className="m-sub">
         {complete ? '深呼吸一次，然后翻开它们。逆位不代表坏运气，只是另一种表达。' : `凭第一感觉点选 ${spread.count} 张，也可以让牌替你选。`}
       </p>
-      <p className="mt-2 text-center font-display text-[0.58rem] tracking-[0.24em] text-gold/55">
-        {TIME_LABEL[drawResult.timeFactor]}
-      </p>
+      <div className="mt-2 flex items-center justify-center gap-2 text-[0.62rem] tracking-[0.16em] text-gold/60">
+        <span>{TIME_LABEL[drawResult.timeFactor]}</span>
+        <span className="h-2.5 w-px bg-white/12" />
+        <span>已选 {picked.length} / {spread.count}</span>
+      </div>
 
       {!complete && (
         <>
-          <div className="m-fan mt-4">
-            <div className="flex items-end justify-center">
-              {fanIndices().map((i) => {
-                const offset = i - (FAN_SIZE - 1) / 2
-                const isPicked = picked.includes(i)
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => onPick(i)}
-                    aria-label={`第 ${i + 1} 张牌`}
-                    className={`relative origin-bottom transition-all duration-300 ${i === 0 ? '' : '-ml-[1.15rem]'} w-[2.35rem]`}
-                    style={{
-                      transform: `translateY(${isPicked ? -24 - Math.abs(offset) * 2 : -Math.abs(offset) * 3}px) rotate(${offset * 1.7}deg)`,
-                      zIndex: isPicked ? 40 : i,
-                    }}
-                  >
-                    <span
-                      className={`card-back block aspect-[5/8.2] w-full transition-shadow ${
-                        isPicked ? 'shadow-[0_0_0_2px_rgba(214,181,122,0.9)]' : ''
-                      }`}
-                    />
-                  </button>
-                )
-              })}
-            </div>
+          <div className="mt-4 grid grid-cols-4 gap-2.5">
+            {fanIndices().map((i) => {
+              const pickedIndex = picked.indexOf(i)
+              const isPicked = pickedIndex >= 0
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => onPick(i)}
+                  aria-label={`第 ${i + 1} 张牌${isPicked ? '，已选中' : ''}`}
+                  aria-pressed={isPicked}
+                  className={`relative block w-full overflow-hidden rounded-[5px] border transition-all ${
+                    isPicked
+                      ? 'border-gold/85 shadow-[0_0_0_2px_rgba(214,181,122,0.22),0_10px_24px_-12px_rgba(214,181,122,0.5)] -translate-y-1'
+                      : 'border-white/12'
+                  }`}
+                  style={{ aspectRatio: '5 / 8.2' }}
+                >
+                  <CardBack />
+                  {isPicked && (
+                    <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-gold text-[0.55rem] font-medium text-ink">
+                      {pickedIndex + 1}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
           </div>
           <div className="mt-4 flex items-center justify-center gap-2">
             <button type="button" onClick={onAuto} className="btn-ghost !py-2 !text-[0.72rem]">
               <Wand2 className="h-3.5 w-3.5" /> 让牌替我选
             </button>
             <span className="chip !cursor-default !text-[0.66rem] text-muted">
-              <Wind className="h-3 w-3" /> 已选 {picked.length} / {spread.count}
+              <Wind className="h-3 w-3" /> 凭第一感觉
             </span>
           </div>
-          <p className="mt-auto pb-4 text-center text-[0.62rem] tracking-[0.16em] text-muted/45">
-            深呼吸 · 凭第一感觉
-          </p>
         </>
       )}
 

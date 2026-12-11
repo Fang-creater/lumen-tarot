@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { App as CapacitorApp } from '@capacitor/app'
 import { deckIndex } from '../../src/data'
@@ -26,12 +26,13 @@ export default function MobileApp() {
   const [view, setView] = useState<View>({ kind: 'tabs', tab: 'home' })
   const [history, setHistory] = useState<SavedReading[]>(() => loadHistory())
   const [ai, setAi] = useState<AiSettings>(() => loadAiSettings())
+  const contentRef = useRef<HTMLDivElement>(null)
 
   const followUp = useMemo(() => history.find((r) => isFollowUpDue(r)) ?? null, [history])
   const deck = deckIndex.all
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' })
+    contentRef.current?.scrollTo({ top: 0, behavior: 'auto' })
   }, [view])
 
   useEffect(() => {
@@ -85,75 +86,79 @@ export default function MobileApp() {
     <div className="m-app">
       <div className="m-app-bg" />
       <main className="m-shell">
-        {view.kind === 'tabs' && (
-          <>
-            {view.tab === 'home' && (
-              <HomeScreen
-                deck={deck}
-                history={history}
-                followUp={followUp}
-                aiReady={ai.enabled && Boolean(ai.apiKey)}
-                onStart={(topic) => openReading(topic, 'home')}
-                onOpenRecord={openRecord}
-                onOpenRecords={() => setView({ kind: 'tabs', tab: 'records' })}
-                onOpenFollowUp={(id) => openRecord(id)}
-              />
-            )}
+        <div className="m-content" ref={contentRef}>
+          {view.kind === 'tabs' && (
+            <>
+              {view.tab === 'home' && (
+                <HomeScreen
+                  deck={deck}
+                  history={history}
+                  followUp={followUp}
+                  aiReady={ai.enabled && Boolean(ai.apiKey)}
+                  onStart={(topic) => openReading(topic, 'home')}
+                  onOpenRecord={openRecord}
+                  onOpenRecords={() => setView({ kind: 'tabs', tab: 'records' })}
+                  onOpenFollowUp={(id) => openRecord(id)}
+                />
+              )}
 
-            {view.tab === 'records' && (
-              <RecordsScreen
-                history={history}
-                deck={deck}
-                onOpen={openRecord}
-                onStart={() => openReading(undefined, 'records')}
-              />
-            )}
+              {view.tab === 'records' && (
+                <RecordsScreen
+                  history={history}
+                  deck={deck}
+                  onOpen={openRecord}
+                  onStart={() => openReading(undefined, 'records')}
+                />
+              )}
 
-            {view.tab === 'library' && <LibraryScreen deck={deck} />}
+              {view.tab === 'library' && <LibraryScreen deck={deck} />}
 
-            {view.tab === 'settings' && (
-              <SettingsScreen
-                ai={ai}
-                onSave={saveAi}
-                historyCount={history.length}
-                onClear={handleClear}
-                onOpenAbout={() => setView({ kind: 'about' })}
-              />
-            )}
+              {view.tab === 'settings' && (
+                <SettingsScreen
+                  ai={ai}
+                  onSave={saveAi}
+                  historyCount={history.length}
+                  onClear={handleClear}
+                  onOpenAbout={() => setView({ kind: 'about' })}
+                />
+              )}
+            </>
+          )}
 
-            <BottomNav
-              active={view.tab}
-              onSelect={(tab) => setView({ kind: 'tabs', tab })}
-              onStartReading={() => openReading(undefined, view.tab)}
+          {view.kind === 'reading' && (
+            <DrawFlow
+              deck={deck}
+              ai={ai}
+              initialTopic={view.topic}
+              onBack={() => setView({ kind: 'tabs', tab: view.from })}
+              onHome={() => setView({ kind: 'tabs', tab: 'home' })}
+              onOpenSettings={() => setView({ kind: 'tabs', tab: 'settings' })}
+              onSaved={handleSaved}
             />
-          </>
-        )}
+          )}
 
-        {view.kind === 'reading' && (
-          <DrawFlow
-            deck={deck}
-            ai={ai}
-            initialTopic={view.topic}
-            onBack={() => setView({ kind: 'tabs', tab: view.from })}
-            onHome={() => setView({ kind: 'tabs', tab: 'home' })}
-            onOpenSettings={() => setView({ kind: 'tabs', tab: 'settings' })}
-            onSaved={handleSaved}
+          {view.kind === 'record' && record && (
+            <RecordDetail
+              record={record}
+              ai={ai}
+              onBack={() => setView({ kind: 'tabs', tab: 'records' })}
+              onPatch={(patch) => handlePatch(record.id, patch)}
+              onDelete={() => handleDelete(record.id)}
+              onOpenSettings={() => setView({ kind: 'tabs', tab: 'settings' })}
+              onSaved={handleSaved}
+            />
+          )}
+
+          {view.kind === 'about' && <AboutScreen onBack={() => setView({ kind: 'tabs', tab: 'settings' })} />}
+        </div>
+
+        {view.kind === 'tabs' && (
+          <BottomNav
+            active={view.tab}
+            onSelect={(tab) => setView({ kind: 'tabs', tab })}
+            onStartReading={() => openReading(undefined, view.tab)}
           />
         )}
-
-        {view.kind === 'record' && record && (
-          <RecordDetail
-            record={record}
-            ai={ai}
-            onBack={() => setView({ kind: 'tabs', tab: 'records' })}
-            onPatch={(patch) => handlePatch(record.id, patch)}
-            onDelete={() => handleDelete(record.id)}
-            onOpenSettings={() => setView({ kind: 'tabs', tab: 'settings' })}
-            onSaved={handleSaved}
-          />
-        )}
-
-        {view.kind === 'about' && <AboutScreen onBack={() => setView({ kind: 'tabs', tab: 'settings' })} />}
       </main>
     </div>
   )
