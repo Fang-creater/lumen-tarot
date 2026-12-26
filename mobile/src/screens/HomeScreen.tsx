@@ -1,247 +1,160 @@
-import { useMemo, useState } from 'react'
-import {
-  ArrowRight,
-  BookOpen,
-  Compass,
-  HeartHandshake,
-  Moon,
-  ShieldCheck,
-  Sparkles,
-  TimerReset,
-} from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, CalendarDays, ChevronRight, Sparkles, TimerReset } from 'lucide-react'
 import type { CardMeaning } from '../../../src/types/card'
-import type { TopicId } from '../../../src/data/spreads'
-import { TOPICS } from '../../../src/data/spreads'
+import { TOPICS, type TopicId } from '../../../src/data/spreads'
 import type { SavedReading, DailyState } from '../../../src/lib/storage'
 import { formatDate, loadDaily, localDateKey, saveDaily } from '../../../src/lib/storage'
 import { drawDaily } from '../../../src/lib/draw'
 import CardArt from '../../../src/components/CardArt'
-import { CardBack } from '../../../src/components/TarotCard'
-import { ScreenHeader } from '../components/Chrome'
+import { MoonMark, Orbit, TopicSymbol } from '../components/Celestial'
+import CardSheet from '../components/CardSheet'
 
-const TOPIC_ICON: Record<TopicId, typeof HeartHandshake> = {
-  love: HeartHandshake,
-  path: Compass,
-  self: Sparkles,
-  social: ShieldCheck,
+const notes = {
+  love: '心动与相处',
+  path: '方向与选择',
+  self: '探索内心',
+  social: '相处的距离',
 }
 
-function greeting() {
-  const hour = new Date().getHours()
-  if (hour < 6) return '夜深了'
-  if (hour < 12) return '早上好'
-  if (hour < 18) return '下午好'
-  return '晚上好'
-}
+function DailyCard({ deck }: { deck: CardMeaning[] }) {
+  const [today, setToday] = useState(() => localDateKey())
+  const [daily, setDaily] = useState<DailyState | null>(loadDaily)
+  const [detail, setDetail] = useState(false)
 
-export default function HomeScreen({
-  deck,
-  history,
-  followUp,
-  aiReady,
-  onStart,
-  onOpenRecord,
-  onOpenRecords,
-  onOpenFollowUp,
-}: {
-  deck: CardMeaning[]
-  history: SavedReading[]
-  followUp: SavedReading | null
-  aiReady: boolean
-  onStart: (topic?: TopicId) => void
-  onOpenRecord: (id: string) => void
-  onOpenRecords: () => void
-  onOpenFollowUp: (id: string) => void
-}) {
-  const today = localDateKey()
-  const draw = useMemo(() => drawDaily(deck, today), [deck, today])
-  const [daily, setDaily] = useState<DailyState | null>(() => loadDaily())
-  const dailyCard = daily ? deck.find((c) => c.id === daily.cardId) ?? draw.card : draw.card
-  const reported = daily?.revealed ?? false
-  const orientation = daily?.orientation ?? draw.orientation
-  const dailyText = orientation === 'upright' ? dailyCard.upright : dailyCard.reversed
-  const recent = history.slice(0, 2)
-
-  const revealDaily = () => {
-    const state: DailyState = {
-      date: today,
-      cardId: draw.card.id,
-      orientation: draw.orientation,
-      revealed: true,
+  useEffect(() => {
+    const refresh = () => {
+      if (localDateKey() === today) return
+      setToday(localDateKey())
+      setDaily(loadDaily())
+      setDetail(false)
     }
+    const midnight = new Date()
+    midnight.setHours(24, 0, 0, 0)
+    const timer = window.setTimeout(refresh, midnight.getTime() - Date.now() + 50)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [today])
+
+  const draw = useMemo(() => drawDaily(deck, today), [deck, today])
+  const card = deck.find(c => c.id === daily?.cardId) ?? draw.card
+  const revealed = Boolean(daily?.revealed)
+  const reversed = (daily?.orientation ?? draw.orientation) === 'reversed'
+  const date = new Date(today + 'T12:00:00')
+
+  function reveal() {
+    if (revealed) return setDetail(true)
+    const state = { date: today, cardId: card.id, orientation: draw.orientation, revealed: true }
     setDaily(state)
     saveDaily(state)
   }
 
   return (
-    <div className="m-page">
-      <ScreenHeader
-        eyebrow="LUMEN · TAROT"
-        title="微光塔罗"
-        right={
-          <span className="flex items-center gap-1.5 rounded-full border border-white/8 px-2.5 py-1.5 text-[0.58rem] tracking-[0.1em] text-muted">
-            <span className={`h-1.5 w-1.5 rounded-full ${aiReady ? 'bg-emerald-300/80' : 'bg-gold/60'}`} />
-            {aiReady ? 'AI 已连接' : '本地镜读'}
-          </span>
-        }
-      />
+    <>
+      <section className="daily">
+        <header className="home-header">
+          <h1><MoonMark /><span>微光塔罗<small>LUMEN</small></span></h1>
+          <time dateTime={today}><CalendarDays size={15} strokeWidth={1.6} />
+            {date.getMonth() + 1}月{date.getDate()}日 <span>星期{'日一二三四五六'[date.getDay()]}</span>
+          </time>
+        </header>
 
-      <div className="px-5 pt-1">
-        <p className="text-[0.7rem] tracking-[0.18em] text-gold/65">{greeting()}</p>
-        <h2 className="m-title mt-1.5 text-[1.5rem] leading-[1.4]">此刻，想聊点什么？</h2>
-        <p className="m-sub mt-2 max-w-[19rem]">把还说不出口的部分，放到牌面上。</p>
-        <button type="button" onClick={() => onStart()} className="btn-gold mt-3.5 w-full !py-3">
-          开始一次抽牌 <ArrowRight className="h-4 w-4" />
-        </button>
-      </div>
-
-      {followUp && (
-        <section className="m-section">
-          <div className="m-card border-gold/30 p-4">
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/35 text-gold-soft">
-                <TimerReset className="h-4 w-4" strokeWidth={1.4} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[0.58rem] tracking-[0.2em] text-gold/70 uppercase">72 小时到了</p>
-                <p className="mt-1 text-[0.8rem] leading-[1.8] text-mist/80">
-                  你写下「{followUp.action}」。做到了吗？
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onOpenFollowUp(followUp.id)}
-                  className="mt-2 text-[0.72rem] tracking-[0.08em] text-gold/80"
-                >
-                  回看一眼 →
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="m-section">
-        <div className="mb-3 flex items-end justify-between">
-          <div>
-            <p className="eyebrow !text-[0.54rem]">CARD OF THE DAY</p>
-            <h2 className="m-title mt-1.5 text-[1.15rem]">今日一牌</h2>
-          </div>
-          <span className="text-[0.62rem] tracking-[0.1em] text-muted/60">{today}</span>
-        </div>
-        <div className="m-card p-3">
-          <div className="flex gap-3">
-            <div className="w-[4.2rem] shrink-0">
-              {reported ? (
-                <div className="card-face">
-                  <CardArt card={dailyCard} reversed={orientation === 'reversed'} />
-                </div>
-              ) : (
-                <button type="button" onClick={revealDaily} className="block w-full" style={{ aspectRatio: '5 / 8.2' }} aria-label="翻开今日一牌">
-                  <CardBack />
-                </button>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              {reported ? (
-                <>
-                  <div className="flex items-baseline gap-2">
-                    <p className="serif text-[0.94rem] text-gold-soft">{dailyCard.name}</p>
-                    <span className="text-[0.58rem] text-muted">{orientation === 'reversed' ? '逆位' : '正位'}</span>
-                  </div>
-                  <p className="mt-1.5 line-clamp-3 text-[0.74rem] leading-[1.8] text-mist/75">{dailyText}</p>
-                  <p className="serif mt-1.5 line-clamp-1 text-[0.72rem] text-rose/80">「{dailyCard.prompt}」</p>
-                </>
-              ) : (
-                <>
-                  <p className="serif text-[0.94rem] text-mist">牌面还盖着</p>
-                  <p className="mt-1 text-[0.72rem] leading-[1.7] text-muted">先深呼吸，翻开今天的提醒。</p>
-                  <button type="button" onClick={revealDaily} className="btn-ghost mt-2.5 !px-3 !py-1.5 !text-[0.68rem]">
-                    翻开
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="m-section">
-        <div className="mb-3 flex items-end justify-between">
-          <div>
-            <p className="eyebrow !text-[0.54rem]">WHERE IT BEGINS</p>
-            <h2 className="m-title mt-1.5 text-[1.15rem]">你带着什么来？</h2>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-2.5">
-          {TOPICS.map((topic) => {
-            const Icon = TOPIC_ICON[topic.id]
-            return (
-              <button
-                key={topic.id}
-                type="button"
-                onClick={() => onStart(topic.id)}
-                className="m-card p-3.5 text-left"
-              >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-gold/25 text-gold-soft/85">
-                  <Icon className="h-3.5 w-3.5" strokeWidth={1.4} />
-                </span>
-                <span className="serif mt-2 block text-[0.88rem] text-mist">{topic.label}</span>
-                <span className="mt-0.5 line-clamp-2 block text-[0.62rem] leading-[1.6] text-muted">{topic.desc}</span>
-              </button>
-            )
-          })}
-        </div>
-      </section>
-
-      <section className="m-section">
-        <div className="mb-3 flex items-center justify-between">
-          <div>
-            <p className="eyebrow !text-[0.54rem]">YOUR ARCHIVE</p>
-            <h2 className="m-title mt-1.5 text-[1.15rem]">最近的记录</h2>
-          </div>
-          <button type="button" onClick={onOpenRecords} className="text-[0.68rem] tracking-[0.08em] text-muted">
-            全部 {history.length > 0 ? `· ${history.length}` : ''} →
+        <h2 className="daily-title"><i/>今日一牌<i/></h2>
+        <p className="daily-caption" aria-live="polite">
+          {revealed ? `${card.name} · ${reversed ? '逆位' : '正位'}` : '静下心来，想一想今天最在意的事'}
+        </p>
+        <div className="daily-stage">
+          <Orbit />
+          <button type="button" className="daily-card card-3d" onClick={reveal} aria-label={revealed ? '查看' + card.name + '的牌义' : '翻开今日一牌'}>
+            <span className={`flip-shell relative block h-full ${revealed ? 'is-flipped' : ''}`} aria-hidden="true">
+              <img className="flip-face absolute inset-0 h-full w-full" src="./lunar-back.svg" alt="" draggable={false} />
+              <span className="flip-face flip-back absolute inset-0"><CardArt card={card} reversed={reversed}/></span>
+            </span>
           </button>
         </div>
-        {recent.length ? (
-          <div className="space-y-2.5">
-            {recent.map((item) => (
-              <button key={item.id} type="button" onClick={() => onOpenRecord(item.id)} className="m-card flex w-full items-center gap-3 p-3.5 text-left">
-                <div className="flex -space-x-2">
-                  {item.cards.slice(0, 2).map((c, i) => {
-                    const card = deck.find((d) => d.id === c.cardId)
-                    return card ? (
-                      <span key={i} className="block w-7 overflow-hidden rounded-[3px] border border-gold/20" style={{ aspectRatio: '5 / 8.2' }}>
-                        <CardArt card={card} reversed={c.orientation === 'reversed'} />
-                      </span>
-                    ) : null
-                  })}
-                </div>
-                <span className="min-w-0 flex-1">
-                  <span className="serif block truncate text-[0.88rem] text-mist">{item.question}</span>
-                  <span className="mt-0.5 block text-[0.64rem] text-muted">{formatDate(item.createdAt)} · {item.reading.energyWord}</span>
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-muted/50" />
+        <button type="button" className="btn-gold daily-button" onClick={reveal}>
+          <Sparkles size={18} strokeWidth={1.6} />
+          {revealed ? '查看今日解读' : '翻开今日一牌'}
+        </button>
+      </section>
+      {revealed && (
+        <button type="button" className="daily-note m-card m-fade-slide" onClick={reveal}>
+          <span>{reversed ? card.reversed : card.upright}</span>
+          <span className="text-gold-soft">{card.prompt}</span>
+        </button>
+      )}
+      {detail && (
+        <CardSheet card={card} reversed={reversed} position="今日一牌" mode="reading"
+          core={reversed ? card.reversed : card.upright} onClose={() => setDetail(false)} />
+      )}
+    </>
+  )
+}
+
+export default function HomeScreen({
+  deck, history, followUp, onStart, onOpenRecord, onOpenRecords,
+}: {
+  deck: CardMeaning[]
+  history: SavedReading[]
+  followUp: SavedReading | null
+  onStart: (topic?: TopicId) => void
+  onOpenRecord: (id: string) => void
+  onOpenRecords: () => void
+}) {
+  return (
+    <div className="m-page home">
+      <div className="home-first">
+        <DailyCard deck={deck} />
+        <section className="home-section">
+          <div className="section-line">
+            <h2>主题抽牌</h2>
+            <button type="button" onClick={() => onStart()}>自由提问 <ArrowRight size={15}/></button>
+          </div>
+          <div className="topic-grid">
+            {TOPICS.map(topic => (
+              <button key={topic.id} type="button" className={`topic topic-${topic.id}`} onClick={() => onStart(topic.id)}>
+                <TopicSymbol topic={topic.id} />
+                <span>{topic.label}<small>{notes[topic.id]}</small></span>
               </button>
             ))}
           </div>
-        ) : (
-          <button type="button" onClick={onOpenRecords} className="m-card w-full p-6 text-center">
-            <BookOpen className="mx-auto h-5 w-5 text-gold/50" />
-            <span className="mt-2 block text-[0.8rem] text-muted">还没有记录，抽一次牌就会保存在这里。</span>
-          </button>
-        )}
-      </section>
-
-      <div className="px-5 pt-8 pb-3 text-center">
-        <div className="mx-auto flex items-center justify-center gap-2 text-[0.62rem] tracking-[0.18em] text-muted/50">
-          <Moon className="h-3 w-3" />
-          微光塔罗 · LUMEN
-        </div>
-        <p className="mt-2 text-[0.6rem] leading-[1.8] text-muted/40">
-          塔罗不替你决定人生，只把此刻照得更清楚。
-        </p>
+        </section>
       </div>
+      {followUp && (
+        <button type="button" className="m-card follow-up" onClick={() => onOpenRecord(followUp.id)}>
+          <TimerReset className="shrink-0 text-gold" size={20}/>
+          <span>72 小时过去了，回看一下「{followUp.action}」</span>
+          <ChevronRight className="shrink-0" size={16}/>
+        </button>
+      )}
+
+      {history.length > 0 && (
+        <section className="home-section">
+          <div className="section-line">
+            <h2>最近记录</h2>
+            <button type="button" onClick={onOpenRecords}>全部记录 <ArrowRight size={15}/></button>
+          </div>
+          <div className="space-y-2.5">
+            {history.slice(0, 2).map(item => (
+              <button key={item.id} type="button" onClick={() => onOpenRecord(item.id)} className="m-card flex w-full items-center gap-3 p-3.5 text-left">
+                <span className="flex -space-x-2">
+                  {item.cards.slice(0, 2).map(c => {
+                    const card = deck.find(d => d.id === c.cardId)
+                    return card && <span key={card.id} className="block w-8"><CardArt card={card} reversed={c.orientation === 'reversed'} /></span>
+                  })}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[.94rem]">{item.question}</span>
+                  <span className="mt-1 block text-xs text-muted">{formatDate(item.createdAt)} · {item.reading.energyWord}</span>
+                </span>
+                <ChevronRight size={16} className="shrink-0 text-muted" />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

@@ -28,14 +28,14 @@ export default function RecordsScreen({
               <NotebookPen className="h-5 w-5" strokeWidth={1.3} />
             </span>
             <p className="serif mt-4 text-lg text-mist">还没有记录</p>
-            <p className="mt-2 text-[0.78rem] leading-[1.9] text-muted">抽完一次牌，解读会自动保存在这里。</p>
+            <p className="mt-2 text-[0.91rem] leading-[1.9] text-muted">抽完一次牌，解读会自动保存在这里。</p>
             <button type="button" onClick={onStart} className="btn-gold mt-5">
               开始第一次抽牌
             </button>
           </div>
         ) : (
           <div className="space-y-2.5">
-            <p className="mb-1 text-[0.66rem] tracking-[0.12em] text-muted/60">共 {history.length} 次</p>
+            <p className="mb-1 text-xs tracking-[0.12em] text-muted/60">共 {history.length} 次</p>
             {history.map((item) => {
               const spread = SPREADS.find((s) => s.id === item.spreadId)
               const topic = TOPICS.find((t) => t.id === item.topic)
@@ -58,7 +58,7 @@ export default function RecordsScreen({
                     })}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.58rem] tracking-[0.1em] text-muted/70">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tracking-[0.1em] text-muted/70">
                       <span className="text-gold/70">{topic?.label}</span>
                       <span className="h-2 w-px bg-white/15" />
                       <span>{spread?.name}</span>
@@ -71,7 +71,7 @@ export default function RecordsScreen({
                       {status === 'done' && <span className="text-emerald-200/65">已做到</span>}
                     </div>
                     <p className="serif mt-1 truncate text-[0.88rem] text-mist">{item.question}</p>
-                    <p className="mt-0.5 flex items-center gap-1 text-[0.62rem] text-muted/65">
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted/65">
                       <CalendarDays className="h-3 w-3" /> {formatDate(item.createdAt)} · {item.reading.energyWord}
                     </p>
                   </div>

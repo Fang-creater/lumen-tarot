@@ -1,36 +1,51 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRight, Check, RotateCcw, Sparkles, Wind, Wand2 } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Shuffle, Sparkles, Wand2 } from 'lucide-react'
 import type { CardMeaning } from '../../../src/types/card'
-import type { Spread, TopicId } from '../../../src/data/spreads'
-import { SPREADS, TOPICS } from '../../../src/data/spreads'
+import { SPREADS, TOPICS, type Spread, type TopicId } from '../../../src/data/spreads'
 import type { AiSettings } from '../../../src/lib/llm'
 import { checkSafety, CRISIS_RESOURCES } from '../../../src/lib/safety'
-import { drawSpread, TIME_LABEL } from '../../../src/lib/draw'
-import type { DrawResult } from '../../../src/lib/draw'
-import { buildReading } from '../../../src/lib/reading'
-import { addReading, newId } from '../../../src/lib/storage'
+import { drawSpread } from '../../../src/lib/draw'
+import { buildReading, type ReadingCard } from '../../../src/lib/reading'
+import { addReading, loadHistory, newId, type SavedReading } from '../../../src/lib/storage'
+import CardArt from '../../../src/components/CardArt'
 import { ScreenHeader } from '../components/Chrome'
-import TarotCard, { CardBack } from '../../../src/components/TarotCard'
+import CardSheet from '../components/CardSheet'
 import ResultScreen from './ResultScreen'
 
 type Step = 'ask' | 'spread' | 'draw' | 'result'
-
 const MOODS = ['有点焦虑', '疲惫', '期待又害怕', '平静', '说不清']
-const FAN_SIZE = 16
+const slots = Array.from({ length: 16 }, (_, i) => i)
+const suggested = { love: 'bridge', path: 'fork', self: 'moon', social: 'three' }
+const prompts = {
+  love: ['这周我要不要主动约他见一面？', '怎样表达我对这段关系的期待？', '我还放不下上一段感情，能从哪里开始？'],
+  path: ['考研和工作，我该怎么权衡？', '我想换专业，第一步可以做什么？', '面对两份工作，我最看重什么？'],
+  self: ['怎样找回自己的生活节奏？', '我该怎么面对和同龄人的差距？', '总是在意别人的看法，我能做些什么？'],
+  social: ['如何跟朋友说清楚我的界限？', '我和室友有分歧，该怎么开口？', '如何回应父母对我的期待？'],
+}
 
-function fanIndices() {
-  return Array.from({ length: FAN_SIZE }, (_, i) => i)
+function SpreadMark({ spread }: { spread: Spread }) {
+  const layouts: Record<string, number[][]> = {
+    single: [[28, 24, 0]],
+    three: [[10, 24, 0], [28, 24, 0], [46, 24, 0]],
+    bridge: [[10, 30, -11], [28, 14, 0], [46, 30, 11]],
+    fork: [[10, 13, 0], [46, 13, 0], [10, 36, 0], [46, 36, 0], [28, 24, 0]],
+    moon: [[10, 24, -15], [28, 12, 0], [46, 24, 15], [28, 36, 0]],
+  }
+  return (
+    <svg width="58" viewBox="0 0 56 48" aria-hidden="true">
+      {layouts[spread.id].map(([x,y,angle],i) => (
+        <g key={i} transform={`translate(${x} ${y}) rotate(${angle})`}>
+          <rect x="-6.5" y="-10" width="13" height="20" rx="2" fill="currentColor" fillOpacity=".1" stroke="currentColor"/>
+          <path d="M0-5 1-1 4 0 1 1 0 5-1 1-4 0-1-1Z" fill="currentColor"/>
+        </g>
+      ))}
+    </svg>
+  )
 }
 
 export default function DrawFlow({
-  deck,
-  ai,
-  initialTopic,
-  onBack,
-  onHome,
-  onOpenSettings,
-  onSaved,
+  deck, ai, initialTopic, onBack, onHome, onOpenSettings, onSaved,
 }: {
   deck: CardMeaning[]
   ai: AiSettings
@@ -45,245 +60,148 @@ export default function DrawFlow({
   const [question, setQuestion] = useState('')
   const [anchor, setAnchor] = useState('')
   const [mood, setMood] = useState('')
-  const [spreadId, setSpreadId] = useState('three')
-  const [spreadTouched, setSpreadTouched] = useState(false)
-  const [drawResult, setDrawResult] = useState<DrawResult | null>(null)
+  const [spreadId, setSpreadId] = useState<string | null>(null)
   const [picked, setPicked] = useState<number[]>([])
-  const [flipped, setFlipped] = useState(0)
+  const [record, setRecord] = useState<SavedReading | null>(null)
   const [savedId, setSavedId] = useState<string | null>(null)
-
-  const spread = SPREADS.find((s) => s.id === spreadId) ?? SPREADS[1]
+  const [selected, setSelected] = useState<ReadingCard | null>(null)
+  const [flipped, setFlipped] = useState(0)
+  const spread = SPREADS.find(s => s.id === (spreadId ?? suggested[topic])) ?? SPREADS[1]
   const safety = checkSafety(`${question} ${anchor}`)
   const crisis = safety?.kind === 'crisis' ? safety : null
-  const [footerRoot, setFooterRoot] = useState<HTMLElement | null>(null)
-
-  useEffect(() => {
-    setFooterRoot(document.getElementById('m-footer-root'))
-  }, [])
-
-  useEffect(() => {
-    if (spreadTouched) return
-    const next = topic === 'love' ? 'bridge' : topic === 'path' ? 'fork' : topic === 'self' ? 'moon' : 'three'
-    setSpreadId(next)
-  }, [topic, spreadTouched])
+  const footer = document.getElementById('m-footer-root')
 
   useEffect(() => {
     document.querySelector('.m-content')?.scrollTo({ top: 0, behavior: 'auto' })
-  }, [step])
+  }, [step, record])
 
   useEffect(() => {
-    if (picked.length !== spread.count) {
-      setFlipped(0)
-      return
-    }
-    const timers = spread.positions.map((_, i) => window.setTimeout(() => setFlipped(i + 1), 220 * i + 100))
-    return () => timers.forEach((t) => window.clearTimeout(t))
-  }, [picked.length, spread.count, spread.positions])
+    if (!record || step !== 'draw') return
+    const instant = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timers = record.cards.map((_, i) => window.setTimeout(() => setFlipped(i + 1), instant ? 0 : 160 + i * 200))
+    return () => timers.forEach(timer => window.clearTimeout(timer))
+  }, [step, record])
 
-  const beginDraw = () => {
-    const result = drawSpread(spread, deck, { question })
-    setDrawResult(result)
-    setPicked([])
-    setFlipped(0)
-    setStep('draw')
-  }
-
-  const pickCard = (index: number) => {
-    setPicked((prev) => {
-      if (prev.includes(index)) return prev.filter((i) => i !== index)
-      if (prev.length >= spread.count) return prev
-      return [...prev, index]
-    })
-  }
-
-  const autoPick = () => {
-    const pool = fanIndices()
-    const chosen: number[] = []
-    for (let i = 0; i < spread.count; i += 1) {
-      const idx = Math.floor(Math.random() * pool.length)
-      chosen.push(pool.splice(idx, 1)[0])
-    }
-    setPicked(chosen)
-  }
-
-  const openReading = () => {
-    if (!drawResult) return
-    const cards = drawResult.cards.map((dc) => ({
-      positionKey: dc.positionKey,
-      card: deck.find((c) => c.id === dc.cardId) ?? deck[0],
-      orientation: dc.orientation,
-    }))
-    const reading = buildReading({
-      question,
-      anchor: anchor.trim() || undefined,
-      mood: mood || undefined,
-      topic,
-      spread,
-      cards,
-      seed: drawResult.seed,
-      timeFactor: drawResult.timeFactor,
-    })
-    const id = newId()
-    setSavedId(id)
-    addReading({
-      id,
-      createdAt: Date.now(),
-      question,
-      anchor,
-      mood,
-      topic,
-      spreadId: spread.id,
-      seed: drawResult.seed,
-      timeFactor: drawResult.timeFactor,
-      cards: drawResult.cards.map((c) => ({ positionKey: c.positionKey, cardId: c.cardId, orientation: c.orientation })),
-      reading,
-      chat: [],
-    })
-    onSaved()
-    setStep('result')
-  }
-
-  const goBack = () => {
-    if (step === 'ask') return onBack()
+  function goBack() {
+    if (step === 'ask' || step === 'result') return onBack()
     if (step === 'spread') return setStep('ask')
-    if (step === 'draw') return setStep('spread')
-    return onHome()
+    setRecord(null)
+    setFlipped(0)
+    setPicked([])
+    setStep('spread')
   }
 
-  if (step === 'result' && drawResult) {
-    const cards = drawResult.cards.map((dc) => ({
-      positionKey: dc.positionKey,
-      card: deck.find((c) => c.id === dc.cardId) ?? deck[0],
-      orientation: dc.orientation,
+  useEffect(() => {
+    function back(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !event.defaultPrevented) goBack()
+    }
+    window.addEventListener('keydown', back)
+    return () => window.removeEventListener('keydown', back)
+  }, [step, onBack])
+
+  function pick(indices: number[]) {
+    if (record) return
+    setPicked(indices)
+    if (indices.length !== spread.count) return
+
+    // Include the chosen slots in the random seed. Keep the existing spread weights and replay data.
+    const result = drawSpread(spread, deck, { question: JSON.stringify([question, indices]) })
+    const cards = result.cards.map(dc => ({
+      ...dc,
+      card: deck.find(c => c.id === dc.cardId) ?? deck[0],
     }))
     const reading = buildReading({
-      question,
-      anchor: anchor.trim() || undefined,
-      mood: mood || undefined,
-      topic,
-      spread,
-      cards,
-      seed: drawResult.seed,
-      timeFactor: drawResult.timeFactor,
+      question: question.trim(), anchor: anchor.trim() || undefined, mood: mood || undefined,
+      topic, spread, cards, seed: result.seed, timeFactor: result.timeFactor,
     })
+    const entry: SavedReading = {
+      ...result, id: newId(), createdAt: Date.now(), question: question.trim(),
+      anchor: anchor.trim(), mood, topic, reading, chat: [],
+    }
+    addReading(entry)
+    setSavedId(loadHistory().some(item => item.id === entry.id) ? entry.id : null)
+    setRecord(entry)
+    onSaved()
+  }
+
+  function autoPick() {
+    const pool = slots.filter(i => !picked.includes(i))
+    const chosen = [...picked]
+    while (chosen.length < spread.count) {
+      chosen.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0])
+    }
+    pick(chosen)
+  }
+
+  if (step === 'result' && record) {
     return (
       <ResultScreen
-        reading={reading}
-        spread={spread}
-        question={question}
-        anchor={anchor}
-        mood={mood}
-        timeFactor={drawResult.timeFactor}
-        ai={ai}
-        savedId={savedId}
-        onHome={onHome}
+        reading={record.reading} spread={spread} question={record.question}
+        anchor={anchor} mood={mood} timeFactor={record.timeFactor} ai={ai} savedId={savedId}
+        onHome={onHome} onBack={onBack}
         onAgain={() => {
           setStep('ask')
           setQuestion('')
           setAnchor('')
           setMood('')
-          setDrawResult(null)
+          setRecord(null)
           setPicked([])
           setFlipped(0)
           setSavedId(null)
+          setSpreadId(null)
         }}
-        onOpenSettings={onOpenSettings}
-        onSaved={onSaved}
+        onOpenSettings={onOpenSettings} onSaved={onSaved}
       />
     )
   }
 
-  const stepLabel = { ask: '01 / 04', spread: '02 / 04', draw: '03 / 04', result: '04 / 04' }[step]
-
+  const current = step === 'ask' ? 1 : step === 'spread' ? 2 : 3
+  const allFlipped = flipped >= spread.count
   return (
-    <div className="m-page-immersive">
+    <div className="m-page-immersive flow">
       <ScreenHeader
-        eyebrow={`STEP ${stepLabel}`}
-        title={step === 'ask' ? '写下心事' : step === 'spread' ? '选择牌阵' : '抽牌'}
+        eyebrow={`STEP 0${current} / 03`}
+        title={step === 'ask' ? '写下心事' : step === 'spread' ? '选择牌阵' : record ? spread.name : '抽牌'}
         onBack={goBack}
-        right={
-          <div className="flex gap-1.5">
-            {['ask', 'spread', 'draw'].map((s) => (
-              <span
-                key={s}
-                className={`h-1.5 rounded-full transition-all ${
-                  step === s ? 'w-5 bg-gold' : ['ask', 'spread', 'draw'].indexOf(s) < ['ask', 'spread', 'draw'].indexOf(step) ? 'w-1.5 bg-gold/45' : 'w-1.5 bg-white/15'
-                }`}
-              />
-            ))}
-          </div>
-        }
+        right={<div className="step-progress" aria-hidden="true">{[1,2,3].map(i => <i key={i} className={i <= current ? 'done' : ''} />)}</div>}
       />
 
       {step === 'ask' && (
-        <div className="m-fade-slide m-step-scroll px-5 pt-1">
-          <p className="m-sub">问题越具体，牌面越容易回扣。避免「我的未来会怎样」，试着写成「这周我要不要主动约他见一面」。</p>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            {TOPICS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTopic(item.id)}
-                className={`chip !text-[0.72rem] ${topic === item.id ? 'chip-on' : ''}`}
-              >
+        <div key="ask" className="m-fade-slide ask px-5">
+          <div className="topic-choices">
+            {TOPICS.map(item => (
+              <button key={item.id} type="button" aria-pressed={topic === item.id}
+                onClick={() => { setTopic(item.id); setSpreadId(null) }}
+                className={`chip ${topic === item.id ? 'chip-on' : ''}`}>
                 {item.label}
               </button>
             ))}
           </div>
-
           <div className="m-card mt-4 p-4">
             <div className="flex items-baseline justify-between">
-              <label htmlFor="m-question" className="text-[0.62rem] tracking-[0.18em] text-gold/70 uppercase">
-                你的问题
-              </label>
-              <span className="text-[0.6rem] text-muted/55">{question.length} / 200</span>
+              <label htmlFor="m-question">你想问什么？</label>
+              <span className="text-xs text-muted">{question.length} / 200</span>
             </div>
-            <textarea
-              id="m-question"
-              value={question}
-              maxLength={200}
-              onChange={(e) => setQuestion(e.target.value)}
-              rows={4}
-              placeholder={TOPICS.find((t) => t.id === topic)?.examples[0] ?? '写下你此刻真正想问的那句话…'}
-              className="input-ink mt-2 min-h-[7.5rem] !text-[0.86rem]"
-            />
-
-            <div className="mt-3">
-              <p className="text-[0.62rem] text-muted/65">点一句换成自己的：</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {(TOPICS.find((t) => t.id === topic)?.examples ?? []).map((ex) => (
-                  <button key={ex} type="button" onClick={() => setQuestion(ex)} className="chip !text-[0.68rem]">
-                    {ex.length > 22 ? `${ex.slice(0, 22)}…` : ex}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <textarea id="m-question" className="input-ink mt-3" rows={3} maxLength={200}
+              value={question} onChange={e => setQuestion(e.target.value)}
+              placeholder="写下具体的人、事或选择，至少 4 个字" />
+            <p className="mt-3 text-xs text-muted">试试这些问题</p>
+            {prompts[topic].map(ex => (
+              <button key={ex} type="button" className="suggestion" onClick={() => setQuestion(ex)}>
+                {ex} {question === ex ? <Check size={15}/> : <ChevronRight size={15}/>}
+              </button>
+            ))}
           </div>
-
           <div className="m-card mt-3 p-4">
-            <label htmlFor="m-anchor" className="text-[0.62rem] tracking-[0.18em] text-gold/70 uppercase">
-              最近发生了什么 <span className="normal-case tracking-normal text-muted/55">（选填）</span>
-            </label>
-            <input
-              id="m-anchor"
-              value={anchor}
-              maxLength={120}
-              onChange={(e) => setAnchor(e.target.value)}
-              placeholder="例：他三天没回我消息，但我看到他发了朋友圈"
-              className="input-ink mt-2 !py-2.5 !text-[0.8rem]"
-            />
-            <p className="mt-4 text-[0.62rem] tracking-[0.18em] text-gold/70 uppercase">此刻的心情</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {MOODS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setMood(mood === item ? '' : item)}
-                  className={`chip !text-[0.68rem] ${mood === item ? 'chip-on' : ''}`}
-                >
-                  {item}
-                </button>
+            <label htmlFor="m-anchor">最近发生了什么 <small>选填</small></label>
+            <input id="m-anchor" className="input-ink mt-2.5" maxLength={120} value={anchor}
+              onChange={e => setAnchor(e.target.value)} placeholder="补充一个让你在意的细节" />
+            <p className="field-title mt-4">此刻的心情 <small>选填</small></p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {MOODS.map(item => (
+                <button key={item} type="button" aria-pressed={mood === item}
+                  className={`chip ${mood === item ? 'chip-on' : ''}`}
+                  onClick={() => setMood(mood === item ? '' : item)}>{item}</button>
               ))}
             </div>
           </div>
@@ -316,224 +234,103 @@ export default function DrawFlow({
       )}
 
       {step === 'spread' && (
-        <div className="m-fade-slide m-step-scroll px-5 pt-1">
-          <p className="m-sub">牌阵不是越多越好。选一个和你的问题形状相近的，解读会更集中。</p>
-          <div className="mt-4 space-y-2.5">
-            {SPREADS.map((s) => {
-              const active = s.id === spreadId
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => {
-                    setSpreadId(s.id)
-                    setSpreadTouched(true)
-                  }}
-                  className={`m-card w-full p-4 text-left transition-colors ${active ? 'border-gold/55 bg-gold/[0.04]' : ''}`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-baseline gap-2">
-                        <span className="serif text-[0.98rem] text-mist">{s.name}</span>
-                        <span className="font-display text-[0.54rem] tracking-[0.25em] text-gold/50 uppercase">{s.en}</span>
-                      </div>
-                      <p className="mt-1 text-[0.68rem] text-gold/65">{s.tagline}</p>
-                    </div>
-                    <span className="flex items-center gap-1 text-[0.62rem] text-muted/60">
-                      {active && <Check className="h-3.5 w-3.5 text-gold" />}
-                      {s.count} 张
-                    </span>
-                  </div>
-                  <p className="mt-2 text-[0.72rem] leading-[1.75] text-muted">{s.description}</p>
-                  <div className="mt-3 flex items-end gap-1">
-                    {s.positions.map((p, i) => (
-                      <span key={p.key} className="flex flex-col items-center gap-1">
-                        <span
-                          className={`block w-4 rounded-[2px] border ${active ? 'border-gold/45 bg-gold/10' : 'border-white/12'}`}
-                          style={{ height: `${22 - (i % 2) * 4}px` }}
-                        />
-                        <span className="text-[0.5rem] text-muted/55">{p.label}</span>
-                      </span>
-                    ))}
-                  </div>
-                </button>
-              )
-            })}
+        <div key="spread" className="m-fade-slide px-5">
+          <p className="spread-question">{question}</p>
+          <div className="mt-4 space-y-3">
+            {SPREADS.map(s => (
+              <button key={s.id} type="button" className="m-card spread-option" aria-pressed={spread.id === s.id}
+                onClick={() => setSpreadId(s.id)}>
+                <SpreadMark spread={s} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="serif text-base text-mist">{s.name}</span>
+                    <span className="text-xs text-muted">{s.count} 张</span>
+                    {s.id === suggested[topic] && <small>推荐</small>}
+                  </span>
+                  <span className="mt-1 block text-xs leading-relaxed text-muted">{s.id === 'fork' ? '两种选择的代价与下一步' : s.tagline}</span>
+                </span>
+                <span className="spread-tick">{spread.id === s.id && <Check size={14} strokeWidth={2.5}/>}</span>
+              </button>
+            ))}
           </div>
+          <p className="m-sub mt-4" aria-live="polite">{spread.description}</p>
         </div>
       )}
 
-      {step === 'draw' && drawResult && (
-        <DrawStep
-          deck={deck}
-          spread={spread}
-          drawResult={drawResult}
-          picked={picked}
-          flipped={flipped}
-          onPick={pickCard}
-          onAuto={autoPick}
-          onOpen={openReading}
-          onReveal={() => setFlipped(spread.count)}
-        />
-      )}
-
-      {step === 'ask' && !crisis && footerRoot &&
-        createPortal(
-          <div className="m-step-footer">
-            <div className="m-step-footer-inner">
-              <button
-                type="button"
-                disabled={question.trim().length < 4}
-                onClick={() => setStep('spread')}
-                className="btn-gold w-full !py-3.5"
-              >
-                下一步 · 选牌阵 <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>,
-          footerRoot,
-        )}
-
-      {step === 'spread' && footerRoot &&
-        createPortal(
-          <div className="m-step-footer">
-            <div className="m-step-footer-inner">
-              <button type="button" onClick={beginDraw} className="btn-gold w-full !py-3.5">
-                洗牌 · 抽 {spread.count} 张 <Sparkles className="h-4 w-4" />
-              </button>
-            </div>
-          </div>,
-          footerRoot,
-        )}
-    </div>
-  )
-}
-
-function DrawStep({
-  deck,
-  spread,
-  drawResult,
-  picked,
-  flipped,
-  onPick,
-  onAuto,
-  onOpen,
-  onReveal,
-}: {
-  deck: CardMeaning[]
-  spread: Spread
-  drawResult: DrawResult
-  picked: number[]
-  flipped: number
-  onPick: (i: number) => void
-  onAuto: () => void
-  onOpen: () => void
-  onReveal: () => void
-}) {
-  const complete = picked.length === spread.count
-  const allFlipped = flipped >= spread.count
-
-  return (
-    <div className="m-fade-slide px-5 pt-1">
-      <p className="m-sub">
-        {complete ? '深呼吸一次，然后翻开它们。逆位不代表坏运气，只是另一种表达。' : `凭第一感觉点选 ${spread.count} 张，也可以让牌替你选。`}
-      </p>
-      <div className="mt-2 flex items-center justify-center gap-2 text-[0.62rem] tracking-[0.16em] text-gold/60">
-        <span>{TIME_LABEL[drawResult.timeFactor]}</span>
-        <span className="h-2.5 w-px bg-white/12" />
-        <span>已选 {picked.length} / {spread.count}</span>
-      </div>
-
-      {!complete && (
-        <>
-          <div className="mt-4 grid grid-cols-4 gap-2.5">
-            {fanIndices().map((i) => {
-              const pickedIndex = picked.indexOf(i)
-              const isPicked = pickedIndex >= 0
+      {step === 'draw' && !record && (
+        <div key="draw" className="m-fade-slide px-5 text-center">
+          <h2 className="m-title text-xl">{spread.name}</h2>
+          <p className="m-sub mt-2" aria-live="polite">凭直觉选 {spread.count} 张牌　<span className="text-gold">已选 {picked.length} / {spread.count}</span></p>
+          <div className="draw-grid">
+            {slots.map(i => {
+              const order = picked.indexOf(i)
               return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => onPick(i)}
-                  aria-label={`第 ${i + 1} 张牌${isPicked ? '，已选中' : ''}`}
-                  aria-pressed={isPicked}
-                  className={`relative block w-full overflow-hidden rounded-[5px] border transition-all ${
-                    isPicked
-                      ? 'border-gold/85 shadow-[0_0_0_2px_rgba(214,181,122,0.22),0_10px_24px_-12px_rgba(214,181,122,0.5)] -translate-y-1'
-                      : 'border-white/12'
-                  }`}
-                  style={{ aspectRatio: '5 / 8.2' }}
-                >
-                  <CardBack />
-                  {isPicked && (
-                    <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-gold text-[0.55rem] font-medium text-ink">
-                      {pickedIndex + 1}
-                    </span>
-                  )}
+                <button key={i} type="button" aria-label={`第 ${i + 1} 张牌${order >= 0 ? '，已选中' : ''}`}
+                  aria-pressed={order >= 0} onClick={() => pick(order < 0 ? [...picked, i] : picked.filter(n => n !== i))}>
+                  <img src="./lunar-back.svg" alt="" draggable={false} style={{ animationDelay: 24 * i + 'ms' }} />
+                  {order >= 0 && <span>{order + 1}</span>}
                 </button>
               )
             })}
           </div>
-          <div className="mt-4 flex items-center justify-center gap-2">
-            <button type="button" onClick={onAuto} className="btn-ghost !py-2 !text-[0.72rem]">
-              <Wand2 className="h-3.5 w-3.5" /> 让牌替我选
+          <p className="text-xs text-muted">再点一次可取消选择</p>
+        </div>
+      )}
+
+      {step === 'draw' && record && (
+        <div key="reveal" className="m-fade-slide px-5 text-center">
+          <p className="spread-question">{record.question}</p>
+          <div className={`reveal-layout size-${spread.count}-cards`}>
+            {record.reading.cards.map((rc, i) => (
+              <button key={rc.position.key} type="button" disabled={i >= flipped} onClick={() => setSelected(rc)}
+                aria-label={i >= flipped ? rc.position.label : rc.position.label + ' ' + rc.card.name}>
+                <span className="block text-sm text-gold">{rc.position.label}</span>
+                <span className="card-3d my-2 block">
+                  <span className={`flip-shell relative block aspect-[3/5] ${i < flipped ? 'is-flipped' : ''}`}>
+                    <img className="flip-face absolute inset-0 w-full" src="./lunar-back.svg" alt="" draggable={false} />
+                    <span className="flip-face flip-back absolute inset-0"><CardArt card={rc.card} reversed={rc.reversed}/></span>
+                  </span>
+                </span>
+                <span className={i < flipped ? 'm-fade-slide' : 'invisible'}>
+                  <span className="serif block text-[.94rem]">{rc.card.name}</span>
+                  <span className="text-xs text-muted">{rc.reversed ? '逆位' : '正位'}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="m-sub" aria-live="polite">
+            {allFlipped && (savedId ? '已保存到记录，点牌面可查看牌义' : '本机空间不足，未能保存本次解读')}
+          </p>
+        </div>
+      )}
+
+      {!crisis && footer && createPortal(
+        <div className="m-step-footer">
+          {step === 'ask' && (
+            <button type="button" disabled={question.trim().length < 4} onClick={() => setStep('spread')} className="btn-gold w-full">
+              下一步 · 选牌阵 <ArrowRight size={17} />
             </button>
-            <span className="chip !cursor-default !text-[0.66rem] text-muted">
-              <Wind className="h-3 w-3" /> 凭第一感觉
-            </span>
-          </div>
-        </>
+          )}
+          {step === 'spread' && (
+            <button type="button" onClick={() => setStep('draw')} className="btn-gold w-full">
+              洗牌 · 抽 {spread.count} 张 <Shuffle size={17} />
+            </button>
+          )}
+          {step === 'draw' && !record && (
+            <button type="button" onClick={autoPick} className="btn-ghost w-full">
+              <Wand2 size={17}/> {picked.length ? '帮我选完剩下的牌' : '让牌替我选'}
+            </button>
+          )}
+          {step === 'draw' && record && (
+            <button type="button" disabled={!allFlipped} onClick={() => setStep('result')} className="btn-gold w-full">
+              {allFlipped ? '阅读这次解读' : '正在翻牌'} <Sparkles size={17}/>
+            </button>
+          )}
+        </div>, footer
       )}
 
-      {complete && (
-        <>
-          <div className="mt-4 grid grid-cols-3 gap-2.5">
-            {spread.positions.map((pos, i) => {
-              const dc = drawResult.cards[i]
-              const card = deck.find((c) => c.id === dc.cardId) ?? deck[0]
-              return (
-                <div key={pos.key} className="w-full">
-                  <TarotCard
-                    card={card}
-                    reversed={dc.orientation === 'reversed'}
-                    faceDown={i >= flipped}
-                    label={pos.label}
-                    delay={i * 80}
-                    className="w-full"
-                  />
-                </div>
-              )
-            })}
-          </div>
-          <div className="mt-4 flex items-center justify-center gap-2">
-            {!allFlipped ? (
-              <button type="button" onClick={onReveal} className="btn-gold w-full !py-3">
-                翻开牌面 <Sparkles className="h-4 w-4" />
-              </button>
-            ) : (
-              <>
-                <button type="button" onClick={onOpen} className="btn-gold flex-1 !py-3">
-                  阅读这次解读 <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.location.reload()}
-                  className="m-icon-btn shrink-0"
-                  aria-label="重新开始"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                </button>
-              </>
-            )}
-          </div>
-        </>
-      )}
-
-      {complete && allFlipped && (
-        <p className="mt-4 text-center text-[0.62rem] leading-[1.8] text-muted/45">
-          这组牌已经保存在本机，稍后可以在「记录」里回看。
-        </p>
-      )}
+      {selected && <CardSheet card={selected.card} reversed={selected.reversed} position={selected.position.label}
+        core={selected.core} lens={selected.lens} mode="reading" onClose={() => setSelected(null)} />}
     </div>
   )
 }

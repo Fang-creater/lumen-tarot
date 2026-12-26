@@ -35,13 +35,13 @@ export default function ActionComposer({ savedId, onSaved }: { savedId: string |
     <section className="m-card mt-3 p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="eyebrow !text-[0.54rem]">NEXT 72 HOURS</p>
-          <h2 className="m-title mt-1.5 text-[1rem]">把出口收窄成一件小事</h2>
+          <p className="eyebrow !text-xs">NEXT 72 HOURS</p>
+          <h2 className="m-title mt-1.5 text-[1rem]">接下来 72 小时，试做一件小事</h2>
         </div>
         <TimerReset className="h-4 w-4 text-gold/45" />
       </div>
-      <p className="mt-2 text-[0.74rem] leading-[1.85] text-muted">
-        三天后打开「记录」，会看到一次回看提醒。不是监督，只是给这次抽牌一个落点。
+      <p className="mt-2 text-[0.82rem] leading-[1.85] text-muted">
+        写下一个能做到的具体行动。三天后打开「记录」，就能回看自己的进展。
       </p>
       <div className="mt-3 flex gap-2">
         <input
@@ -49,16 +49,16 @@ export default function ActionComposer({ savedId, onSaved }: { savedId: string |
           onChange={(e) => setAction(e.target.value)}
           maxLength={80}
           placeholder="例：周二 20:00 前给他发一条明确的消息"
-          className="input-ink flex-1 !py-2.5 !text-[0.78rem]"
+          className="input-ink flex-1 !py-2.5 !text-[0.91rem]"
           aria-label="接下来 72 小时要做的事"
         />
-        <button type="button" onClick={save} disabled={!action.trim()} className="btn-gold shrink-0 !px-4 !py-2 !text-[0.72rem]">
+        <button type="button" onClick={save} disabled={!action.trim()} className="btn-gold shrink-0 !px-4 !py-2 !text-[0.82rem]">
           {dueAt ? '更新' : '存下'}
         </button>
       </div>
-      {error && <p className="mt-2 text-[0.7rem] text-rose/80">{error}</p>}
+      {error && <p className="mt-2 text-[0.82rem] text-rose/80">{error}</p>}
       {dueAt && !error && (
-        <p className="mt-2 flex items-center gap-1.5 text-[0.68rem] text-emerald-200/70">
+        <p className="mt-2 flex items-center gap-1.5 text-[0.82rem] text-emerald-200/70">
           <Check className="h-3 w-3" /> 已记下，{dueLabel} 回看
         </p>
       )}

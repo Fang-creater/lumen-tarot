@@ -25,10 +25,10 @@ export default function CardSheet({ card, reversed = false, position, lens, core
           <div className="min-w-0">
             <div className="flex items-baseline gap-2">
               <span id={titleId} className="serif text-xl text-mist">{card.name}</span>
-              <span className="font-display text-[0.58rem] tracking-[0.2em] text-muted uppercase">{card.nameEn}</span>
+              <span className="font-display text-xs tracking-[0.2em] text-muted uppercase">{card.nameEn}</span>
             </div>
             {(position || reversed) && (
-              <p className="mt-1 text-[0.68rem] tracking-[0.12em] text-gold/70">
+              <p className="mt-1 text-[0.82rem] tracking-[0.12em] text-gold/70">
                 {position ? `${position} · ` : ''}
                 {reversed ? '逆位' : '正位'}
               </p>
@@ -49,13 +49,13 @@ export default function CardSheet({ card, reversed = false, position, lens, core
             <div className="min-w-0">
               <div className="flex flex-wrap gap-1.5">
                 {card.keywords.map((k) => (
-                  <span key={k} className="rounded-full border border-gold/20 px-2 py-0.5 text-[0.6rem] text-gold/70">
+                  <span key={k} className="rounded-full border border-gold/20 px-2 py-0.5 text-xs text-gold/70">
                     {k}
                   </span>
                 ))}
               </div>
-              <p className="mt-3 text-[0.82rem] leading-[1.9] text-mist/80">
-                {mode === 'reading' ? core : reversed ? card.reversed : card.upright}
+              <p className="mt-3 text-[0.91rem] leading-[1.9] text-mist/80">
+                {mode === 'reading' ? core : card.prompt}
               </p>
             </div>
           </div>
@@ -64,13 +64,13 @@ export default function CardSheet({ card, reversed = false, position, lens, core
             <div className="mt-5 space-y-4">
               {lens && (
                 <div>
-                  <p className="text-[0.6rem] tracking-[0.24em] text-gold/60 uppercase">此刻的透镜</p>
-                  <p className="mt-1.5 text-[0.84rem] leading-[1.95] text-mist/80">{lens}</p>
+                  <p className="text-xs tracking-[0.24em] text-gold/60 uppercase">结合你的问题</p>
+                  <p className="mt-1.5 text-[0.91rem] leading-[1.85] text-mist/80">{lens}</p>
                 </div>
               )}
               <div className="rounded-xl border border-white/6 bg-white/[0.02] p-4">
-                <p className="text-[0.6rem] tracking-[0.24em] text-gold/60 uppercase">可以做的动作</p>
-                <p className="mt-1.5 text-[0.82rem] leading-[1.9] text-mist/78">{card.advice}</p>
+                <p className="text-xs tracking-[0.24em] text-gold/60 uppercase">可以做的动作</p>
+                <p className="mt-1.5 text-[0.91rem] leading-[1.9] text-mist/78">{card.advice}</p>
               </div>
               <p className="serif text-[0.9rem] leading-[1.8] text-rose/85">「{card.prompt}」</p>
             </div>
@@ -78,12 +78,12 @@ export default function CardSheet({ card, reversed = false, position, lens, core
             <div className="mt-5 space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <p className="text-[0.6rem] tracking-[0.24em] text-gold/60 uppercase">正位</p>
-                  <p className="mt-1.5 text-[0.78rem] leading-[1.85] text-mist/78">{card.upright}</p>
+                  <p className="text-xs tracking-[0.24em] text-gold/60 uppercase">正位</p>
+                  <p className="mt-1.5 text-[0.91rem] leading-[1.85] text-mist/78">{card.upright}</p>
                 </div>
                 <div>
-                  <p className="text-[0.6rem] tracking-[0.24em] text-rose/60 uppercase">逆位</p>
-                  <p className="mt-1.5 text-[0.78rem] leading-[1.85] text-mist/65">{card.reversed}</p>
+                  <p className="text-xs tracking-[0.24em] text-rose/60 uppercase">逆位</p>
+                  <p className="mt-1.5 text-[0.91rem] leading-[1.85] text-mist/65">{card.reversed}</p>
                 </div>
               </div>
               {[
@@ -92,15 +92,14 @@ export default function CardSheet({ card, reversed = false, position, lens, core
                 { label: '自我成长', text: card.self },
               ].map((item) => (
                 <div key={item.label}>
-                  <p className="text-[0.6rem] tracking-[0.24em] text-gold/60 uppercase">{item.label}</p>
-                  <p className="mt-1.5 text-[0.8rem] leading-[1.9] text-mist/72">{item.text}</p>
+                  <p className="text-xs tracking-[0.24em] text-gold/60 uppercase">{item.label}</p>
+                  <p className="mt-1.5 text-[0.91rem] leading-[1.9] text-mist/72">{item.text}</p>
                 </div>
               ))}
               <div className="rounded-xl border border-white/6 bg-white/[0.02] p-4">
-                <p className="text-[0.6rem] tracking-[0.24em] text-gold/60 uppercase">可以做的动作</p>
-                <p className="mt-1.5 text-[0.82rem] leading-[1.9] text-mist/78">{card.advice}</p>
+                <p className="text-xs tracking-[0.24em] text-gold/60 uppercase">可以做的动作</p>
+                <p className="mt-1.5 text-[0.91rem] leading-[1.9] text-mist/78">{card.advice}</p>
               </div>
-              <p className="serif text-[0.9rem] leading-[1.8] text-rose/85">「{card.prompt}」</p>
             </div>
           )}
         </div>

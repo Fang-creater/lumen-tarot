@@ -17,8 +17,19 @@
 </p>
 
 <p align="center">
-  一个中文 AI 辅助塔罗抽牌与解读网站：78 张牌、5 个牌阵、本地镜读，以及可选的 OpenAI 兼容 AI 深读。<br />
-  它不预言命运，只把情绪与选择整理成看得清的处境、做得到的下一步。
+  中文塔罗应用，支持 Android 和浏览器。内置 78 张牌、5 种牌阵，支持离线解读和可选的 AI 深读。
+</p>
+
+<p align="center">
+  <a href="https://github.com/Fang-creater/lumen-tarot/releases/download/v1.3.0/lumen-tarot-1.3.0.apk"><strong>下载 Android 版 v1.3.0</strong></a> ·
+  <a href="https://github.com/Fang-creater/lumen-tarot/releases/tag/v1.3.0">更新说明与校验文件</a> ·
+  <a href="https://fang-creater.github.io/lumen-tarot/">打开网页版</a>
+</p>
+
+<p align="center">
+  <img src="./docs/android/home.png" width="29%" alt="星夜主题首页与今日一牌" />
+  <img src="./docs/android/draw.png" width="29%" alt="选牌时可保留已选牌并自动补齐" />
+  <img src="./docs/android/reveal.png" width="29%" alt="岔路之镜五张牌的翻牌结果" />
 </p>
 
 ---
@@ -66,7 +77,9 @@ LUMEN 把塔罗还原成一面镜子：牌面提供象征，你把自己的处�
 
 ## Android APK
 
-APK 使用**独立的移动端界面**（`mobile/`）：底部导航、全屏页面流、移动端字号与触控布局，不是桌面 Web 页面的直接缩放。Web 版仍使用 `src/`，两者共享 78 张牌、抽牌算法、本地镜读引擎和存储结构。
+在 Android 6.0 及以上设备上[下载 APK](https://github.com/Fang-creater/lumen-tarot/releases/download/v1.3.0/lumen-tarot-1.3.0.apk) 并打开安装。若已安装同签名的 1.2.0 版，可直接覆盖升级。卸载会清除本机记录。
+
+移动端界面位于 `mobile/`，网页版位于 `src/`。两端共享牌义、抽牌算法、本地解读引擎和存储结构，记录各自保存在本机。
 
 仓库包含 `android/` Capacitor 工程，可直接用 Android Studio 打开，也可以命令行构建。
 
@@ -97,26 +110,26 @@ npm run android:apk
 
 **移动端设计**
 
-- 底部五个入口：首页、抽牌、记录、牌库、我的
-- **暖纸 / 墨色的塔罗手帐视觉**，与 Web 端的夜间星图金完全分开；深色牌面是唯一的深色锚点
+- 底部五个入口为首页、牌库、抽牌、记录、我的，抽牌按钮位于中间
+- 星夜湖面、月相牌背与中文标题字体均随 APK 打包，离线可用
 - 内容区独立滚动，底部导航是布局中的兄弟节点，不会盖住正文
-- 首页压缩为手机首屏：情绪问候 + 主按钮 + 今日一牌 + 2×2 主题入口
+- 首页可直接翻开今日一牌、查看牌义或从四个主题进入提问
 - 抽牌是独立的全屏流程：问题 → 牌阵 → 洗牌选牌 → 翻牌 → 解读
-- 选牌改为 4 列牌背网格，不再使用桌面式的扇形小牌
+- 选牌使用 4 列网格，支持取消已选牌或自动补选。选齐后即保存记录
 - 问题页与牌阵页的主按钮位于内容区之外的固定底栏，表单在按钮上方滚动
 - 解读页为移动端专用的卡片、折叠逐牌、时间线综合解读，而不是桌面双栏
-- 牌库为 2 列卡片网格 + 底部详情 sheet
-- 支持 Android 系统返回键：详情页返回上一级，首页再按退出
+- 牌库按屏幕宽度显示 2 或 3 列，支持中英文搜索、关键词和花色筛选
+- Android 返回键优先关闭牌义详情，抽牌时可逐步返回修改问题
 
 **设计参考**
 
-移动端取「卡牌优先 + 编辑排版 + 手帐感」的方向，参考了 Golden Thread Tarot 的卡牌与日记体验、Labyrinthos 的每日一牌结构、Co-Star 的编辑式大字号排版，以及 GitHub 上若干开源 React / Flutter 塔罗项目的移动端流程；没有复制任何第三方插图或代码。
+首页使用生成的星夜插画 `mobile/public/starlake.webp`，叠加可翻转的 SVG 塔罗牌。中文标题使用 Noto Serif SC 的字形子集，字体许可位于 `mobile/public/NotoSerifSC-OFL.txt`。
 
 **App 信息**
 
 - 包名：`com.fangcreater.lumen`
 - 名称：微光塔罗
-- 版本：1.2.0（versionCode 5）
+- 版本：1.3.0（versionCode 6）
 - minSdk 23 / targetSdk 35
 - 图标与启动图：`resources/icon.png`、`resources/splash.png`，可用 `npx capacitor-assets generate --android` 重新生成
 - 数据：只存在应用 WebView 的 localStorage；`android:allowBackup="false"`
@@ -127,7 +140,7 @@ APK 没有本地 Node 代理，AI 会通过 Capacitor 的原生 HTTP 直连你�
 
 **签名**
 
-仓库构建的是 **debug APK**，已用 Android Debug 证书签名，可直接侧载安装，但不适合上架应用商店。若要发布，请在 `android/app/build.gradle` 配置自己的 release keystore，并妥善保管密钥。
+`npm run android:apk` 生成调试包。[v1.3.0 安装包](https://github.com/Fang-creater/lumen-tarot/releases/tag/v1.3.0) 使用 release 构建，沿用 1.2.0 的 Android Debug 证书以支持覆盖升级。此包供直接安装，应用商店发布需使用独立的正式签名。
 
 ## 技术栈
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { BookHeart, ChevronLeft, Feather, Flower2, House, MoonStar } from 'lucide-react'
+import { BookOpen, ChevronLeft, GalleryVerticalEnd, House, MoonStar, UserRound } from 'lucide-react'
 
 export function ScreenHeader({
   title,
@@ -24,11 +24,11 @@ export function ScreenHeader({
             </button>
           )}
           <div className="min-w-0">
-            {eyebrow && <p className="eyebrow !text-[0.56rem] !tracking-[0.3em]">{eyebrow}</p>}
+            {eyebrow && <p className="eyebrow">{eyebrow}</p>}
             {title && (
-              <h1 className={`m-title truncate ${eyebrow ? 'mt-1 text-[1.15rem]' : 'text-[1.3rem]'}`}>{title}</h1>
+              <h1 className="m-title truncate">{title}</h1>
             )}
-            {subtitle && <p className="mt-0.5 truncate text-[0.68rem] tracking-[0.04em] text-muted/80">{subtitle}</p>}
+            {subtitle && <p className="mt-1 truncate text-xs tracking-wide text-muted">{subtitle}</p>}
           </div>
         </div>
         {right && <div className="shrink-0">{right}</div>}
@@ -41,10 +41,10 @@ export type Tab = 'home' | 'records' | 'library' | 'settings'
 
 const NAV_ITEMS: { id: Tab | 'draw'; label: string; icon: typeof House }[] = [
   { id: 'home', label: '首页', icon: House },
+  { id: 'library', label: '牌库', icon: GalleryVerticalEnd },
   { id: 'draw', label: '抽牌', icon: MoonStar },
-  { id: 'records', label: '记录', icon: BookHeart },
-  { id: 'library', label: '牌库', icon: Flower2 },
-  { id: 'settings', label: '我的', icon: Feather },
+  { id: 'records', label: '记录', icon: BookOpen },
+  { id: 'settings', label: '我的', icon: UserRound },
 ]
 
 export function BottomNav({
@@ -66,7 +66,7 @@ export function BottomNav({
             <button
               key={item.id}
               type="button"
-              className={`m-tab ${isActive ? 'm-tab-active' : ''}`}
+              className={`m-tab ${isActive ? 'm-tab-active' : ''} ${item.id === 'draw' ? 'm-tab-draw' : ''}`}
               onClick={() => (item.id === 'draw' ? onStartReading() : onSelect(item.id))}
               aria-current={isActive ? 'page' : undefined}
               aria-label={item.label}

@@ -21,6 +21,7 @@ export default function ResultScreen({
   timeFactor,
   ai,
   savedId,
+  onBack,
   onHome,
   onAgain,
   onOpenSettings,
@@ -34,6 +35,7 @@ export default function ResultScreen({
   timeFactor: TimeFactor
   ai: AiSettings
   savedId: string | null
+  onBack: () => void
   onHome: () => void
   onAgain: () => void
   onOpenSettings: () => void
@@ -43,21 +45,21 @@ export default function ResultScreen({
 
   return (
     <div className="m-page-immersive">
-      <ScreenHeader eyebrow="YOUR READING" title="解读" onBack={onHome} />
+      <ScreenHeader eyebrow="YOUR READING" title="解读" onBack={onBack} />
 
       <div className="px-5 pt-1">
-        <p className="eyebrow !text-[0.52rem] tracking-[0.26em] text-gold/60">
+        <p className="eyebrow !text-xs tracking-[0.26em] text-gold/60">
           {TIME_LABEL[timeFactor]} · {spread.name}
         </p>
         <h1 className="m-title mt-2 text-[1.35rem] leading-[1.55]">{question}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.62rem] text-muted/70">
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted/70">
           <span>{reading.cards.length} 张</span>
           <span className="h-2 w-px bg-white/15" />
-          <span>{mood ? `心情 ${mood}` : '牌面已记录'}</span>
+          <span>{mood ? `心情 ${mood}` : savedId ? '牌面已记录' : '未保存'}</span>
           {anchor && (
             <>
               <span className="h-2 w-px bg-white/15" />
-              <span className="truncate">近况已回扣</span>
+              <span className="truncate">已结合近况</span>
             </>
           )}
         </div>
@@ -66,7 +68,7 @@ export default function ResultScreen({
           <CompositeReport reading={reading} onOpenCard={setSelected} />
         </div>
 
-        <ActionComposer savedId={savedId} onSaved={onSaved} />
+        {savedId && <ActionComposer savedId={savedId} onSaved={onSaved} />}
 
         <AiDeepRead
           reading={reading}
@@ -90,16 +92,16 @@ export default function ResultScreen({
         />
 
         <div className="mt-5 flex items-center justify-between">
-          <button type="button" onClick={onHome} className="btn-quiet !text-[0.74rem]">
+          <button type="button" onClick={onHome} className="btn-quiet !text-[0.82rem]">
             <ArrowLeft className="h-3.5 w-3.5" /> 回首页
           </button>
-          <button type="button" onClick={onAgain} className="btn-ghost !py-2 !text-[0.72rem]">
+          <button type="button" onClick={onAgain} className="btn-ghost !py-2 !text-[0.82rem]">
             <RotateCcw className="h-3.5 w-3.5" /> 再抽一次
           </button>
         </div>
 
-        <p className="mt-5 text-center text-[0.62rem] leading-[1.8] text-muted/45">
-          记录已自动保存在本机
+        <p className="mt-5 text-center text-xs leading-[1.8] text-muted/45">
+          {savedId ? '记录已自动保存在本机' : '本次解读未能保存，请检查本机存储空间'}
           <br />
           牌显示的是当下能量，你的选择随时可以改变走向。
         </p>

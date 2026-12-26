@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import type { CardMeaning } from '../../../src/types/card'
-import { SUIT_LABEL } from '../../../src/data/deck'
 import CardArt from '../../../src/components/CardArt'
 import { ScreenHeader } from '../components/Chrome'
 import CardSheet from '../components/CardSheet'
@@ -34,7 +33,7 @@ export default function LibraryScreen({ deck }: { deck: CardMeaning[] }) {
 
   return (
     <div className="m-page">
-      <ScreenHeader eyebrow="THE DECK" title="牌义速查" subtitle={`${deck.length} 张牌 · 正位与逆位`} />
+      <ScreenHeader eyebrow="THE DECK" title="塔罗牌库" right={<span className="text-sm text-gold">{cards.length} / {deck.length} 张</span>} />
 
       <div className="px-5 pt-1 pb-2">
         <div className="relative">
@@ -42,8 +41,8 @@ export default function LibraryScreen({ deck }: { deck: CardMeaning[] }) {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜牌名或关键词"
-            className="input-ink !py-2.5 !pl-9 !text-[0.8rem]"
+            placeholder="搜索中英文牌名或关键词"
+            className="input-ink !py-2.5 !px-10"
             aria-label="搜索牌名"
           />
           {query && (
@@ -59,36 +58,35 @@ export default function LibraryScreen({ deck }: { deck: CardMeaning[] }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 px-5 pb-2">
+      <div className="library-filters">
         {FILTERS.map((f) => (
           <button
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
-            className={`chip !text-[0.7rem] ${filter === f.id ? 'chip-on' : ''}`}
+            aria-pressed={filter === f.id}
+            className={`chip ${filter === f.id ? 'chip-on' : ''}`}
           >
             {f.label}
           </button>
         ))}
       </div>
 
-      <p className="px-5 pb-2 text-[0.62rem] tracking-[0.1em] text-muted/55">共 {cards.length} 张</p>
-
-      <div className="grid grid-cols-2 gap-x-3 gap-y-5 px-5 pb-4">
+      <div className="library-grid grid grid-cols-3 gap-x-3 gap-y-5 px-5 pb-4">
         {cards.map((card) => (
-          <button key={card.id} type="button" onClick={() => setSelected(card)} className="m-tap-card text-left">
+          <button key={card.id} type="button" onClick={() => setSelected(card)} className="m-tap-card text-center">
             <div className="card-face">
               <CardArt card={card} />
             </div>
             <p className="serif mt-2 text-[0.86rem] text-mist">{card.name}</p>
-            <p className="mt-0.5 text-[0.58rem] text-muted/60">
-              {card.arcana === 'major' ? '大阿卡纳' : SUIT_LABEL[card.suit ?? '']} · {card.keywords[0]}
+            <p className="mt-0.5 truncate text-xs text-muted">
+              {card.keywords.slice(0, 2).join(' · ')}
             </p>
           </button>
         ))}
       </div>
 
-      {cards.length === 0 && <p className="px-5 py-10 text-center text-[0.8rem] text-muted">没有找到这张牌。</p>}
+      {cards.length === 0 && <p className="px-5 py-10 text-center text-[0.91rem] text-muted">没有找到这张牌。</p>}
 
       {selected && <CardSheet card={selected} mode="library" onClose={() => setSelected(null)} />}
     </div>

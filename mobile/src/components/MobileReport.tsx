@@ -9,10 +9,10 @@ function SectionHead({ index, title, hint }: { index: string; title: string; hin
   return (
     <div className="mt-7 mb-3 flex items-end justify-between border-b border-white/8 pb-2.5">
       <div className="flex items-baseline gap-2">
-        <span className="font-display text-[0.62rem] tracking-[0.28em] text-gold/50">{index}</span>
+        <span className="font-display text-xs tracking-[0.28em] text-gold/50">{index}</span>
         <h2 className="m-title text-[1.02rem]">{title}</h2>
       </div>
-      {hint && <span className="text-[0.62rem] tracking-[0.06em] text-muted/65">{hint}</span>}
+      {hint && <span className="text-xs tracking-[0.06em] text-muted/65">{hint}</span>}
     </div>
   )
 }
@@ -41,7 +41,7 @@ export default function MobileReport({
     <div>
       {/* 概览 */}
       <section className="m-card p-5">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.6rem] tracking-[0.12em] text-muted/75">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tracking-[0.12em] text-muted/75">
           <span className="text-gold/75">大阿卡纳 {Math.round(reading.majorRatio * 100)}%</span>
           <span className="h-2 w-px bg-white/15" />
           <span>逆位 {reading.reversedCount} 张</span>
@@ -49,13 +49,13 @@ export default function MobileReport({
           <span>主导 {ELEMENT_META[dominant].label}</span>
         </div>
         <blockquote className="serif mt-3 text-[1.02rem] leading-[1.75] text-mist/90">「{reading.headline}」</blockquote>
-        <div className="mt-4 inline-flex rounded-full border border-gold/30 bg-gold/8 px-3 py-1.5 text-[0.68rem] tracking-[0.14em] text-gold-soft">
+        <div className="mt-4 inline-flex rounded-full border border-gold/30 bg-gold/8 px-3 py-1.5 text-[0.82rem] tracking-[0.14em] text-gold-soft">
           能量词 · {reading.energyWord}
         </div>
-        {reading.anchorEcho && <p className="mt-3 text-[0.72rem] leading-[1.8] text-muted/80">{reading.anchorEcho}</p>}
+        {reading.anchorEcho && <p className="mt-3 text-[0.82rem] leading-[1.8] text-muted/80">{reading.anchorEcho}</p>}
         <div className="mt-4 border-t border-white/6 pt-3">
           {reading.overview.split('\n\n').map((p, i) => (
-            <p key={i} className="mb-2 text-[0.84rem] leading-[1.95] text-mist/78 last:mb-0">
+            <p key={i} className="mb-2 text-[0.91rem] leading-[1.85] text-mist/78 last:mb-0">
               {p}
             </p>
           ))}
@@ -74,9 +74,9 @@ export default function MobileReport({
             <div className="card-face">
               <CardArt card={rc.card} reversed={rc.reversed} />
             </div>
-            <p className="mt-2 text-[0.58rem] tracking-[0.12em] text-gold/65">{rc.position.label}</p>
-            <p className="serif truncate text-[0.82rem] text-mist">{rc.card.name}</p>
-            <p className="text-[0.58rem] text-muted">{rc.reversed ? '逆位' : '正位'}</p>
+            <p className="mt-2 text-xs tracking-[0.12em] text-gold/65">{rc.position.label}</p>
+            <p className="serif truncate text-[0.91rem] text-mist">{rc.card.name}</p>
+            <p className="text-xs text-muted">{rc.reversed ? '逆位' : '正位'}</p>
           </button>
         ))}
       </div>
@@ -93,26 +93,26 @@ export default function MobileReport({
                 className="flex w-full items-center gap-3 py-3.5 text-left"
                 aria-expanded={open}
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/25 text-[0.6rem] text-gold/70">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/25 text-xs text-gold/70">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[0.6rem] tracking-[0.14em] text-muted/70">{rc.position.label}</span>
+                  <span className="block text-xs tracking-[0.14em] text-muted/70">{rc.position.label}</span>
                   <span className="serif block truncate text-[0.9rem] text-mist">
                     {rc.card.name}
-                    <span className="ml-1.5 text-[0.64rem] text-muted">{rc.reversed ? '逆位' : '正位'}</span>
+                    <span className="ml-1.5 text-xs text-muted">{rc.reversed ? '逆位' : '正位'}</span>
                   </span>
                 </span>
                 <ChevronDown className={`h-4 w-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
               </button>
               {open && (
                 <div className="pb-4 pl-10">
-                  <p className="text-[0.82rem] leading-[1.9] text-mist/78">{rc.core}</p>
-                  <p className="mt-2 text-[0.82rem] leading-[1.9] text-mist/70">{rc.lens}</p>
+                  <p className="text-[0.91rem] leading-[1.9] text-mist/78">{rc.core}</p>
+                  <p className="mt-2 text-[0.91rem] leading-[1.9] text-mist/70">{rc.lens}</p>
                   <button
                     type="button"
                     onClick={() => onOpenCard(rc)}
-                    className="mt-2 text-[0.7rem] tracking-[0.08em] text-gold/70"
+                    className="mt-2 text-[0.82rem] tracking-[0.08em] text-gold/70"
                   >
                     查看牌面与动作 →
                   </button>
@@ -130,12 +130,12 @@ export default function MobileReport({
             {reading.relations.length ? (
               reading.relations.map((r, i) => (
                 <div key={i} className="border-b border-white/6 py-3 last:border-0">
-                  <p className="text-[0.6rem] tracking-[0.1em] text-gold/65">{r.kind}</p>
-                  <p className="mt-1 text-[0.8rem] leading-[1.85] text-mist/74">{r.text}</p>
+                  <p className="text-xs tracking-[0.1em] text-gold/65">{r.kind}</p>
+                  <p className="mt-1 text-[0.91rem] leading-[1.85] text-mist/74">{r.text}</p>
                 </div>
               ))
             ) : (
-              <p className="py-4 text-[0.8rem] text-muted">这次没有明显的牌间关系，把注意力放回每张牌本身。</p>
+              <p className="py-4 text-[0.91rem] text-muted">这次没有明显的牌间关系，把注意力放回每张牌本身。</p>
             )}
           </div>
         </>
@@ -149,7 +149,7 @@ export default function MobileReport({
               <span className="serif text-[0.9rem] text-mist">{item.label}</span>
               {item.key === 'exit' && <span className="h-1.5 w-1.5 rounded-full bg-gold" />}
             </div>
-            <p className={`mt-1.5 text-[0.82rem] leading-[1.9] ${item.key === 'exit' ? 'text-mist/90' : 'text-mist/72'}`}>
+            <p className={`mt-1.5 text-[0.91rem] leading-[1.9] ${item.key === 'exit' ? 'text-mist/90' : 'text-mist/72'}`}>
               {reading.synthesis[item.key]}
             </p>
           </div>
@@ -158,8 +158,8 @@ export default function MobileReport({
 
       <section className="m-card mt-6 p-5">
         <Quote className="h-5 w-5 text-gold/30" />
-        <p className="mt-2 whitespace-pre-line text-[0.84rem] leading-[1.95] text-mist/80">{reading.closing}</p>
-        <p className="mt-4 border-t border-white/6 pt-3 text-[0.66rem] leading-[1.8] text-muted/70">
+        <p className="mt-2 whitespace-pre-line text-[0.91rem] leading-[1.85] text-mist/80">{reading.closing}</p>
+        <p className="mt-4 border-t border-white/6 pt-3 text-xs leading-[1.8] text-muted/70">
           牌显示的是当下能量，你的选择随时可以改变走向。
         </p>
       </section>

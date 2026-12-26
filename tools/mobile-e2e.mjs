@@ -50,7 +50,7 @@ try {
   const homeText = await page.evaluate(() => document.body.innerText)
   console.log('home has tabs:', homeText.includes('首页') && homeText.includes('牌库') && homeText.includes('我的'))
 
-  await clickText('开始一次抽牌')
+  await page.click('button[aria-label="抽牌"]')
   await sleep(700)
   await shot('02-ask')
   await page.type('#m-question', '我和他在暧昧期，他忽冷忽热，我该继续等还是先退一步？')

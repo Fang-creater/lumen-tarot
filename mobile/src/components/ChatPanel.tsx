@@ -91,14 +91,14 @@ export default function ChatPanel({
     <section className="m-card mt-3 p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="eyebrow !text-[0.54rem]">FOLLOW-UP</p>
+          <p className="eyebrow !text-xs">FOLLOW-UP</p>
           <h2 className="m-title mt-1.5 text-[1rem]">还想再问一句？</h2>
-          <p className="mt-1 text-[0.64rem] leading-[1.7] text-muted">
+          <p className="mt-1 text-xs leading-[1.7] text-muted">
             {ai.enabled ? '基于同一组牌继续聊，不会重新抽牌。' : '未连接 AI 时用本地镜读回应，并明确标注。'}
           </p>
         </div>
         {!ai.enabled && (
-          <button type="button" onClick={onOpenSettings} className="shrink-0 text-[0.66rem] text-gold/70">
+          <button type="button" onClick={onOpenSettings} className="shrink-0 text-xs text-gold/70">
             连接 AI <ArrowRight className="inline h-3 w-3" />
           </button>
         )}
@@ -109,7 +109,7 @@ export default function ChatPanel({
           {messages.map((msg, i) => (
             <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <div
-                className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[0.8rem] leading-[1.85] ${
+                className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[0.91rem] leading-[1.85] ${
                   msg.role === 'user'
                     ? 'border border-gold/25 bg-gold/10 text-mist'
                     : 'border border-white/8 bg-white/[0.025] text-mist/80'
@@ -118,9 +118,9 @@ export default function ChatPanel({
                 {msg.role === 'assistant' ? (
                   <>
                     {!ai.enabled && !msg.content.startsWith('**先把牌放下') && (
-                      <span className="mb-1 block text-[0.56rem] tracking-[0.14em] text-muted/55">本地镜读回应</span>
+                      <span className="mb-1 block text-xs tracking-[0.14em] text-muted/55">本地镜读回应</span>
                     )}
-                    <MarkdownLite text={msg.content || '…'} className="!text-[0.8rem]" />
+                    <MarkdownLite text={msg.content || '…'} className="!text-[0.91rem]" />
                   </>
                 ) : (
                   msg.content
@@ -144,7 +144,7 @@ export default function ChatPanel({
           rows={1}
           maxLength={300}
           placeholder={ai.enabled ? '比如：那我这周要不要主动联系 ta？' : '比如：我该怎么判断自己是不是在自欺欺人？'}
-          className="input-ink max-h-28 min-h-[2.9rem] flex-1 !py-2.5 !text-[0.8rem]"
+          className="input-ink max-h-28 min-h-[2.9rem] flex-1 !py-2.5 !text-[0.91rem]"
         />
         <button
           type="button"

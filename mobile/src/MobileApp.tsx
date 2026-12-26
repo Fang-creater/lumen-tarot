@@ -19,7 +19,7 @@ import { BottomNav, type Tab } from './components/Chrome'
 type View =
   | { kind: 'tabs'; tab: Tab }
   | { kind: 'reading'; topic?: TopicId; from: Tab }
-  | { kind: 'record'; id: string }
+  | { kind: 'record'; id: string; from: Tab }
   | { kind: 'about' }
 
 export default function MobileApp() {
@@ -36,28 +36,32 @@ export default function MobileApp() {
   }, [view])
 
   useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return
-    let handle: { remove: () => Promise<void> } | undefined
-    CapacitorApp.addListener('backButton', () => {
-      if (view.kind === 'reading') setView({ kind: 'tabs', tab: view.from })
-      else if (view.kind === 'record') setView({ kind: 'tabs', tab: 'records' })
+    // Sheets consume Escape in useFocusTrap. Let the active flow handle it next.
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (view.kind === 'record') setView({ kind: 'tabs', tab: view.from })
       else if (view.kind === 'about') setView({ kind: 'tabs', tab: 'settings' })
-      else if (view.tab !== 'home') setView({ kind: 'tabs', tab: 'home' })
-      else void CapacitorApp.exitApp()
-    }).then((listener) => {
-      handle = listener
-    })
-    return () => {
-      void handle?.remove()
+      else if (view.kind === 'tabs' && view.tab !== 'home') setView({ kind: 'tabs', tab: 'home' })
+      else if (view.kind === 'tabs' && Capacitor.isNativePlatform()) void CapacitorApp.exitApp()
     }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [view])
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    const handle = CapacitorApp.addListener('backButton', () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    })
+    return () => { void handle.then(listener => listener.remove()) }
+  }, [])
 
   const openReading = (topic?: TopicId, from: Tab = 'home') => {
     setView({ kind: 'reading', topic, from })
   }
 
   const openRecord = (id: string) => {
-    setView({ kind: 'record', id })
+    setView({ kind: 'record', id, from: view.kind === 'tabs' ? view.tab : 'records' })
   }
 
   const handleSaved = () => setHistory(loadHistory())
@@ -87,17 +91,16 @@ export default function MobileApp() {
       <div className="m-app-bg" />
       <main className="m-shell">
         <div className="m-content" ref={contentRef}>
-          {view.kind === 'tabs' && (            <>
+          {view.kind === 'tabs' && (
+            <>
               {view.tab === 'home' && (
                 <HomeScreen
                   deck={deck}
                   history={history}
                   followUp={followUp}
-                  aiReady={ai.enabled && Boolean(ai.apiKey)}
                   onStart={(topic) => openReading(topic, 'home')}
                   onOpenRecord={openRecord}
                   onOpenRecords={() => setView({ kind: 'tabs', tab: 'records' })}
-                  onOpenFollowUp={(id) => openRecord(id)}
                 />
               )}
 
@@ -140,7 +143,7 @@ export default function MobileApp() {
             <RecordDetail
               record={record}
               ai={ai}
-              onBack={() => setView({ kind: 'tabs', tab: 'records' })}
+              onBack={() => setView({ kind: 'tabs', tab: view.from })}
               onPatch={(patch) => handlePatch(record.id, patch)}
               onDelete={() => handleDelete(record.id)}
               onOpenSettings={() => setView({ kind: 'tabs', tab: 'settings' })}

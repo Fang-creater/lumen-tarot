@@ -77,54 +77,54 @@ export default function AiDeepRead({
           </span>
           <div>
             <h2 className="m-title text-[1rem]">AI 深读</h2>
-            <p className="mt-0.5 text-[0.64rem] text-muted">把问题、近况与牌面重新讲成一段话</p>
+            <p className="mt-0.5 text-xs text-muted">把问题、近况与牌面重新讲成一段话</p>
           </div>
         </div>
-        {ai.enabled && <span className="text-[0.58rem] text-emerald-200/65">{ai.model}</span>}
+        {ai.enabled && <span className="text-xs text-emerald-200/65">{ai.model}</span>}
       </div>
 
       {!ai.enabled ? (
         <div className="mt-3">
-          <p className="text-[0.8rem] leading-[1.9] text-mist/72">
+          <p className="text-[0.91rem] leading-[1.9] text-mist/72">
             上面的本地镜读已经给出完整解读，不联网也能用。配置 AI 后，可以把「他三天没回消息」这样的近况也读进去。
           </p>
-          <button type="button" onClick={onOpenSettings} className="btn-ghost mt-3 !py-2 !text-[0.72rem]">
+          <button type="button" onClick={onOpenSettings} className="btn-ghost mt-3 !py-2 !text-[0.82rem]">
             <Wand2 className="h-3.5 w-3.5" /> 去「我的」配置 AI
           </button>
         </div>
       ) : state === 'idle' ? (
-        <button type="button" onClick={() => void run()} className="btn-gold mt-3 w-full !py-2.5 !text-[0.76rem]">
+        <button type="button" onClick={() => void run()} className="btn-gold mt-3 w-full !py-2.5 !text-[0.91rem]">
           <Sparkles className="h-3.5 w-3.5" /> 生成 AI 深读
         </button>
       ) : (
         <div className="mt-3">
           <div className="mb-2 flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-[0.62rem] tracking-[0.08em] text-gold/65">
+            <span className="flex items-center gap-1.5 text-xs tracking-[0.08em] text-gold/65">
               {state === 'loading' && <Loader2 className="h-3 w-3 animate-spin" />}
               {state === 'loading' ? '正在读牌…' : state === 'done' ? 'AI 深读' : '连接失败'}
             </span>
             <div className="flex items-center gap-2">
               {state === 'done' && (
-                <button type="button" onClick={() => setExpanded((v) => !v)} className="text-[0.62rem] text-muted">
+                <button type="button" onClick={() => setExpanded((v) => !v)} className="text-xs text-muted">
                   {expanded ? '收起' : '展开'}
                 </button>
               )}
-              <button type="button" onClick={() => void run()} className="text-[0.62rem] text-gold/65" disabled={state === 'loading'}>
+              <button type="button" onClick={() => void run()} className="text-xs text-gold/65" disabled={state === 'loading'}>
                 {state === 'done' ? '重写' : '重试'}
               </button>
             </div>
           </div>
           {state === 'error' ? (
             <div className="rounded-xl border border-rose/25 bg-rose/[0.05] p-3">
-              <p className="text-[0.76rem] leading-[1.8] text-mist/80">{error}</p>
-              <button type="button" onClick={onOpenSettings} className="mt-2 text-[0.68rem] text-gold/65">
+              <p className="text-[0.91rem] leading-[1.8] text-mist/80">{error}</p>
+              <button type="button" onClick={onOpenSettings} className="mt-2 text-[0.82rem] text-gold/65">
                 检查 AI 设置 →
               </button>
             </div>
           ) : expanded ? (
             <div className="rounded-xl border border-white/6 bg-black/20 p-3">
               {text ? (
-                <MarkdownLite text={text} className="!text-[0.8rem]" />
+                <MarkdownLite text={text} className="!text-[0.91rem]" />
               ) : (
                 <div className="space-y-2 py-1">
                   <span className="block h-2.5 w-4/5 animate-pulse rounded bg-white/6" />
